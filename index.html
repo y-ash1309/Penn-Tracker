@@ -146,24 +146,28 @@ input,select,textarea{background:#141414;border:1px solid #262626;color:#fff}.he
 #vclose{position:sticky;top:0;z-index:1}#viewer{overscroll-behavior:contain}#viewer canvas{width:100%;border-radius:12px;margin-top:10px}
 button{touch-action:manipulation;transition:transform .1s,opacity .1s}button:active{transform:scale(.97);opacity:.8}button:disabled{opacity:.5}
 .billrow{margin-top:8px}#recs select{width:100%;margin-bottom:8px}#recs button.x{display:block;margin-left:auto}
-.mapbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.mapbar button{width:44px;height:40px;margin:0;font-size:20px;padding:0}.mapbar b{font-size:17px}
-#minfo{scroll-margin-bottom:100px}#mapbox{position:relative;margin:8px 0;height:58vh;min-height:340px;border-radius:24px;border:1px solid #232b36;overflow:hidden;background:radial-gradient(circle at 50% 50%,#26313d 0,#11161d 45%,#05070a 100%)}
+.mapbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.mapbar button{width:44px;height:40px;margin:0;font-size:20px;padding:0;background:#0d0d0d;color:#d4af37;border:1px solid #d4af3766}.mapbar b{font-size:17px;color:#fff}
+#mchips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}#mchips::-webkit-scrollbar{display:none}
+#mchips button{flex:none;width:auto;margin:0;display:flex;align-items:center;gap:6px;padding:6px 12px 6px 6px;border-radius:20px;background:#0d0d0d;color:#fff;border:1px solid #d4af3755;font-size:12px;font-weight:700;text-transform:uppercase;white-space:nowrap}
+#mchips i{font-style:normal;width:20px;height:20px;border-radius:50%;background:#2a2410;color:#d4af37;display:grid;place-items:center;font-size:11px}
+#mchips button[aria-pressed=true]{background:#d4af37;color:#000;border-color:#d4af37}#mchips button[aria-pressed=true] i{background:#000;color:#d4af37}
+#minfo{scroll-margin-bottom:100px}#mapbox{position:relative;margin:8px 0;height:60vh;min-height:380px;border-radius:24px;border:1px solid #d4af3766;overflow:hidden;background:radial-gradient(circle at 50% 46%,#5a4813 0,#1d1806 38%,#000 78%)}
 #map{width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
-.mapzoom{position:absolute;right:8px;bottom:8px;display:flex;gap:6px}.mapzoom button{width:auto;min-width:40px;height:36px;margin:0;padding:0 10px;background:#000a;color:#fff;border:1px solid #ffffff33}
-#map path{fill:none;stroke-width:1.8;opacity:.85}#map .node{cursor:pointer;outline:none}#map .node rect{stroke-width:1.4}
-#map path.in{stroke:#4ade80}#map .node.in rect{fill:#14532d;stroke:#4ade80}#map .in text.sub{fill:#bbf7d0}#map .node.in.leaf rect{fill:#07200f}
-#map path.out{stroke:#fb923c}#map .node.out rect{fill:#6b3008;stroke:#fb923c}#map .out text.sub{fill:#fed7aa}#map .node.out.leaf rect{fill:#2a1304}
-#map path.due{stroke:#ff5a4f}#map .node.due rect,#map .node.red rect,#map .node.red.leaf rect,#map .node.due.leaf rect{fill:#4a1512;stroke:#ff5a4f}#map .due text.sub,#map .red text.sub{fill:#ffb4ae}
-#map path.moved{stroke:#94a3b8;stroke-dasharray:4 3}#map .node.moved rect{fill:#1e293b;stroke:#94a3b8;stroke-dasharray:4 3}#map .moved text.sub{fill:#cbd5e1}
-#map path.route{stroke:#7ab4ff}#map .node.route rect{fill:#10294a;stroke:#7ab4ff}#map .route text.sub{fill:#cfe2ff}
-.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;margin-bottom:6px}.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:currentColor}
-.legend .in{color:#4ade80}.legend .out{color:#fb923c}.legend .due{color:#ff5a4f}.legend .moved{color:#94a3b8}
-#map .node:focus-visible rect,#map .node.sel rect{stroke:#fff;stroke-width:2.5}
-#map text{fill:#fff;font-size:12px;text-anchor:middle;pointer-events:none}#map text.sub{font-size:11px;fill:#bfe6c8;font-weight:700}#map .red text.sub{fill:#ff9b93}
-#map .hub circle{fill:#fff;stroke:#7fd191;stroke-width:5;filter:drop-shadow(0 0 14px #7fd191)}#map .hub text{fill:#0b1a11;font-weight:800}#map .hub text.sub{fill:#1d4a30}
-#map .hub text.tout{fill:#c2410c}#map .hub text.tin{fill:#15803d}
+#mhint{position:absolute;left:0;right:0;bottom:0;padding:8px 10px;background:#d4af37;color:#000;font:600 10px/1.3 ui-monospace,Menlo,monospace;text-align:center;pointer-events:none}
+.mapzoom{position:absolute;right:8px;bottom:38px;display:flex;gap:6px}.mapzoom button{width:auto;min-width:36px;height:32px;margin:0;padding:0 10px;background:#000c;color:#fff;border:1px solid #ffffff55;border-radius:18px}
+#map path{fill:none;stroke-width:1.8}#map .node{cursor:pointer;outline:none}#map .node rect{stroke-width:1.5}
+#map path.in{stroke:#d4af37}#map .node.in rect{fill:#d4af37;stroke:#f3d97a}#map .node.in text{fill:#000}#map .node.in.leaf rect{fill:#0d0d0d;stroke:#d4af37}#map .node.in.leaf text{fill:#f3d97a}
+#map path.out{stroke:#fff}#map .node.out rect{fill:#fff;stroke:#fff}#map .node.out text{fill:#000}#map .node.out.leaf rect{fill:#0d0d0d;stroke:#fff}#map .node.out.leaf text{fill:#fff}
+#map path.moved{stroke:#8a8a8a;stroke-dasharray:4 3}#map .node.moved rect{fill:#0d0d0d;stroke:#8a8a8a;stroke-dasharray:4 3}#map .node.moved text{fill:#ddd}
+#map path.due{stroke:#ff5a4f}#map .node.due rect,#map .node.red rect,#map .node.red.leaf rect,#map .node.due.leaf rect{fill:#3a0f0c;stroke:#ff5a4f}#map .node.due text,#map .node.red text,#map .node.red.leaf text,#map .node.due.leaf text{fill:#ffc4bf}
+#map .node:focus-visible rect,#map .node.sel rect{stroke:#d4af37;stroke-width:3.5}
+#map text{fill:#fff;font-size:12px;font-weight:700;text-anchor:middle;pointer-events:none}#map text.sub{font-size:11px;opacity:.85}
+#map .toggle circle{fill:#000;stroke:#d4af37;stroke-width:1.5}#map .toggle path{stroke:#fff;stroke-width:2;fill:none}
+#map .hub circle{fill:#fff;stroke:#d4af37;stroke-width:6;filter:drop-shadow(0 0 18px #d4af37)}#map .hub text{fill:#000;font-size:11px}
+#map .hub text.title{font:800 18px "Avenir Next Condensed","HelveticaNeue-CondensedBold","Arial Narrow",sans-serif;letter-spacing:.3px}#map .hub text.tin{fill:#8a6d0b}
 #map .fresh{animation:pop-in .25s ease-out}@keyframes pop-in{from{opacity:0}}
-#ins .key{display:flex;align-items:center;gap:8px;padding:2px 0}#ins .key i{flex:none;width:12px;height:12px;border-radius:4px}#ins .key span{flex:1;text-align:left}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;margin-bottom:6px}.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:currentColor}
+.legend .in{color:#d4af37}.legend .out{color:#fff}.legend .due{color:#ff5a4f}.legend .moved{color:#8a8a8a}
 </style></head><body>
 <div id="viewer" hidden><button type="button" id="vclose">Close</button><div id="vbody"></div></div>
 <div class="tabs"><button id="t1" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h15a3 3 0 013 3v7a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h11M16 13.5h.01"/></svg>Expenses</button><button id="t2" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg>Cash</button><button id="t5" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="4" cy="6" r="2"/><circle cx="4" cy="18" r="2"/><circle cx="20" cy="6" r="2"/><circle cx="20" cy="18" r="2"/><path d="M5.6 7.200L9.6 10M5.6 16.8L9.600 14M18.4 7.2L14.400 10M18.4 16.800L14.4 14"/></svg>Map</button><button id="t3" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 109 9h-9zM16 3.5A9 9 0 0120.500 8H16z"/></svg>Summary</button><button id="t4" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2zM3 10h18M8 3v4M16 3v4"/></svg>Archive</button></div>
@@ -210,8 +214,8 @@ button{touch-action:manipulation;transition:transform .1s,opacity .1s}button:act
 <div class="c"><b>Overall</b><div id="all"></div></div><details class="c fold"><summary>Month by month</summary><div id="months"></div></details><details class="c fold"><summary>Categories</summary><div id="allcats"></div></details><details class="c fold"><summary>Forgone dues</summary><div id="forgone"></div></details><details class="c fold"><summary>Splits by person</summary><div id="people"></div></details></div>
 <div id="v5" hidden>
 <div class="mapbar"><button type="button" id="mprev" aria-label="Previous month">‹</button><b id="mname"></b><button type="button" id="mnext" aria-label="Next month">›</button></div>
-<div class="r sw"><button type="button" id="mcat" aria-pressed="true">By category</button><button type="button" id="mroute" aria-pressed="false">By route</button></div>
-<div id="mapbox"><svg id="map" role="group" aria-label="Money map"></svg><div class="mapzoom"><button type="button" id="mzin" aria-label="Zoom in">＋</button><button type="button" id="mzout" aria-label="Zoom out">－</button><button type="button" id="mfit">Fit</button></div></div>
+<div id="mchips" role="group" aria-label="Branches"></div>
+<div id="mapbox"><svg id="map" role="group" aria-label="Money map"></svg><div class="mapzoom"><button type="button" id="mzin" aria-label="Zoom in">＋</button><button type="button" id="mzout" aria-label="Zoom out">－</button><button type="button" id="mfit">Fit</button></div><div id="mhint">Tap ＋ to open · drag to move · pinch to zoom</div></div>
 <div class="legend"><span class="in">Money in</span><span class="out">Money out</span><span class="due">Due</span><span class="moved">Moved</span></div>
 <small id="mhelp"></small>
 <div class="c" id="minfo" hidden></div>
@@ -226,7 +230,7 @@ button{touch-action:manipulation;transition:transform .1s,opacity .1s}button:act
 <script>
 const C=["Food & Dining","Groceries","Shopping","Travel & Fuel","Mobile & Internet","Bills & Utilities","Health","Entertainment","People","Uncategorised","Other","Savings & Investment","Cash Withdrawal","Cash Deposit","Paid for Others","Money Received","Interest","Salary"];
 const ICON=["🍽️","🛒","🛍️","🚕","📱","💡","💊","🎬","👥","❓","📦","📈","🏧","🏧","🤝","💰","🏦","💼"];
-var mapAll=[],mapMonth,mapMode="cat",mapOpen=new Set(),mapView=null,mapSel="",mapTree=null;
+var mapAll=[],mapMonth,mapOpen=new Set(),mapView=null,mapSel="",mapTree=null,mapFocus="";
 const MORE={"EMI & Loans":"💳","Insurance":"🛡️","Education":"🎓","Personal Care":"💇","Bank Charges":"🧾"};
 // Built-in categories use ICON (same order as C); categories you add get a tag.
 const icon=c=>{const i=C.indexOf(c);return MORE[c]||(i>=0&&i<ICON.length?ICON[i]:"🏷️")};
@@ -893,6 +897,24 @@ async function billText(file){
 }
 // ---------- money map ----------
 function drawMap(all){mapAll=all;mapMonth=mapMonth||today.slice(0,7);try{paintMap(false)}catch(e){console.error(e);$("mhelp").textContent="The map couldn’t be drawn. Your entries are safe."}}
+function focusData(rows,cat){
+ const a=rows.filter(r=>r.c==cat),inn=a.every(r=>r.dir=="in"),val=r=>inn||["Cash Withdrawal","Cash Deposit","Savings & Investment","Paid for Others"].includes(cat)?r.a:r2(r.a-(r.less||0));
+ const add=l=>r2(l.reduce((s,r)=>s+val(r),0)),flow=["Cash Withdrawal","Cash Deposit","Savings & Investment","Paid for Others"].includes(cat)?"moved":inn?"in":"out";
+ // cash and bank payments are mixed, alternating sides so the branches stay balanced
+ const leaf=r=>({id:"x:"+key(r),flow,name:r.n||r.c,value:val(r),sub:money(val(r))+" · "+(r.virtual?"Set off":r.mode),row:r,red:!!r.due&&r.dir=="out"});
+ return{title:cat,totals:[[(flow=="in"?"↓ ":flow=="out"?"↑ ":"⇄ ")+money(add(a)),flow=="in"?"tin":"tout"],[a.length+(a.length==1?" entry":" entries"),""]],
+  left:a.filter((r,i)=>i%2).map(leaf),right:a.filter((r,i)=>!(i%2)).map(leaf)};
+}
+// the numbered chips: this month's categories, biggest first
+function mapChips(rows){
+ const sum=new Map();for(const r of rows)sum.set(r.c,(sum.get(r.c)||0)+r.a-(r.dir=="out"?r.less||0:0));
+ const list=[...sum].filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+ if(mapFocus&&!list.includes(mapFocus))mapFocus="";
+ const box=$("mchips"),x=box.scrollLeft;
+ box.replaceChildren(...["",...list].map((c,i)=>{const b=el("button");b.type="button";b.setAttribute("aria-pressed",mapFocus==c);b.append(el("i",i?String(i):"★"),el("span",c||"All"));
+  b.onclick=()=>{mapFocus=c;mapSel="";paintMap(true);$("mchips").querySelector('[aria-pressed="true"]')?.scrollIntoView({block:"nearest",inline:"center",behavior:"smooth"})};return b}));
+ box.scrollLeft=x;
+}
 function mapData(){
  const rows=mapAll.filter(r=>r.d.startsWith(mapMonth)).sort((a,b)=>b.d.localeCompare(a.d)),move=["Cash Withdrawal","Cash Deposit"],apart=[...move,"Savings & Investment","Paid for Others"];
  const add=a=>r2(a.reduce((s,x)=>s+x,0));
@@ -903,52 +925,43 @@ function mapData(){
  const net=r=>r2(r.a-(r.less||0)),full=r=>r.a;
  const spend=rows.filter(r=>r.dir=="out"&&!apart.includes(r.c)),income=rows.filter(r=>r.dir=="in"&&!move.includes(r.c));
  const spent=add(spend.map(net)),got=add(income.map(full));
- const hub={spent,got};
- if(mapMode=="cat"){
-  const moved=rows.filter(r=>apart.includes(r.c)&&!(r.c=="Cash Deposit"&&r.dir=="in")&&!(r.c=="Cash Withdrawal"&&r.dir=="in"));
-  return{...hub,left:cats("in:",income,full),right:cats("out:",spend,net).concat(cats("mv:",moved,full,{moved:true}))};
- }
- const real=rows.filter(r=>!r.virtual),route=m=>{const a=real.filter(r=>r.mode==m);if(!a.length)return null;
-  const branch=(dir,label)=>{const b=a.filter(r=>r.dir==dir),v=add(b.map(full));return b.length?{id:m+dir,flow:dir,name:label,value:v,sub:money(v),kids:cats(m+dir+":",b,full)}:null};
-  const i=add(a.filter(r=>r.dir=="in").map(full)),o=add(a.filter(r=>r.dir=="out").map(full));
-  return{id:"r:"+m,name:(m=="Cash"?"💵 ":"🏦 ")+m,value:r2(i-o),sub:"↓"+money(i)+" ↑"+money(o),kids:[branch("in","Money in"),branch("out","Money out")].filter(Boolean)}};
- // friends who still owe money on this month's splits
- const ins=incoming(),owe=new Map();
- for(const b of splits().filter(b=>b.d.startsWith(mapMonth)))for(const y of b.shares){const v=dueOf(y,ins);if(!v)continue;const k=y.n.toLowerCase();if(!owe.has(k))owe.set(k,{n:y.n,list:[]});owe.get(k).list.push({id:"due:"+b.id+k+owe.get(k).list.length,name:b.who,value:v,sub:money(v)+" due",red:true,due:{b,y,v}})}
- const friends=[...owe].map(([k,x])=>{const v=add(x.list.map(l=>l.value));return{id:"f:"+k,name:x.n,value:v,sub:money(v)+" due",red:true,kids:x.list}});
- const due=add(friends.map(f=>f.value));
- return{...hub,left:[route("Cash"),friends.length?{id:"owed",name:"🤝 Friends owe",value:due,sub:money(due),red:true,kids:friends}:null].filter(Boolean),right:[route("Bank")].filter(Boolean)};
+ mapChips(rows);
+ if(mapFocus)return focusData(rows,mapFocus);
+ const hub={spent,got,title:new Date(mapMonth+"-01T00:00").toLocaleDateString("en-IN",{month:"long"}),totals:[["↑ Spent "+money(spent),"tout"],["↓ In "+money(got),"tin"]]};
+ const moved=rows.filter(r=>apart.includes(r.c)&&!(r.dir=="in"&&move.includes(r.c)));
+ return{...hub,left:cats("in:",income,full),right:cats("out:",spend,net).concat(cats("mv:",moved,full,{moved:true}))};
 }
 function svg(tag,attrs,text){const e=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;return e}
 function cut(t,n){return[...t].length>n?[...t].slice(0,n-1).join("")+"…":t}
 // keep: id of a node that should stay where it is on screen while its branch opens or closes
+function wrapTitle(t){const out=[];for(const w of t.toUpperCase().split(/\s+/)){const last=out[out.length-1];if(last!=null&&(last+" "+w).length<=11)out[out.length-1]=last+" "+w;else out.push(w)}return out.slice(0,3).map(l=>cut(l,12))}
 function paintMap(refit,keep){
  const box=$("map");if(!mapAll)return;
- const data=mapData(),before=mapTree&&mapTree.at.get(keep),seen=new Set(mapTree?mapTree.at.keys():[]),at=new Map(),W=124,H=40,GAP=26;
+ const data=mapData(),before=mapTree&&mapTree.at.get(keep),seen=new Set(mapTree?mapTree.at.keys():[]),at=new Map(),W=124,H=40,GAP=38,HUB=66;
  const lines=svg("g",{}),nodes=svg("g",{});
  for(const [list,side] of [[data.left,-1],[data.right,1]]){
   let row=0;const placed=[];
   const place=(n,depth,from)=>{const flow=n.moved?"moved":n.red&&n.kids||n.due?"due":n.flow||from,kids=mapOpen.has(n.id)&&n.kids?n.kids.map(k=>place(k,depth+1,flow)):[];
    const item={n,depth,flow,kids,y:kids.length?(kids[0].y+kids[kids.length-1].y)/2:row++*(H+10)};placed.push(item);return item};
-  const tops=list.map(n=>place(n,0,mapMode=="route"?"route":side<0?"in":"out"));if(!tops.length)continue;
+  const tops=list.map(n=>place(n,0,side<0?"in":"out"));if(!tops.length)continue;
   const mid=(tops[0].y+tops[tops.length-1].y)/2;
-  for(const it of placed){it.y-=mid;it.x=side*(56+GAP+W/2+it.depth*(W+GAP));at.set(it.n.id,it)}
+  for(const it of placed){it.y-=mid;it.x=side*(HUB+28+W/2+it.depth*(W+GAP));at.set(it.n.id,it)}
   const link=(x1,y1,x2,y2,flow)=>lines.append(svg("path",{class:flow,d:"M"+x1+" "+y1+"C"+(x1+x2)/2+" "+y1+" "+(x1+x2)/2+" "+y2+" "+x2+" "+y2}));
-  for(const it of tops)link(side*54,it.y*.12,it.x-side*W/2,it.y,it.flow);
+  for(const it of tops)link(side*(HUB-3),it.y*.15,it.x-side*W/2,it.y,it.flow);
   for(const it of placed){
-   for(const k of it.kids)link(it.x+side*W/2,it.y,k.x-side*W/2,k.y,k.flow);
+   for(const k of it.kids)link(it.x+side*(W/2+22),it.y,k.x-side*W/2,k.y,k.flow);
    const n=it.n,open=mapOpen.has(n.id),g=svg("g",{class:"node "+it.flow+(n.kids?"":" leaf")+(n.red?" red":"")+(mapSel==n.id?" sel":"")+(seen.size&&!seen.has(n.id)?" fresh":""),transform:"translate("+it.x+" "+it.y+")",tabindex:0,role:"button","data-id":n.id,"aria-label":n.name+", "+n.sub});
-   if(n.kids)g.setAttribute("aria-expanded",open);
-   g.append(svg("rect",{x:-W/2,y:-H/2,width:W,height:H,rx:14}),svg("text",{y:-4},cut(n.name,19)),svg("text",{y:12,class:"sub"},cut(n.sub,22)+(n.kids?open?"  −":"  +":"")));
+   g.append(svg("rect",{x:-W/2,y:-H/2,width:W,height:H,rx:H/2}),svg("text",{y:-3},cut(n.name,16)),svg("text",{y:12,class:"sub"},cut(n.sub,20)));
+   if(n.kids){g.setAttribute("aria-expanded",open);const t=svg("g",{class:"toggle",transform:"translate("+side*(W/2+12)+" 0)"});t.append(svg("circle",{r:10}),svg("path",{d:open?"M-4 0H4":"M-4 0H4M0 -4V4"}));g.append(t)}
    nodes.append(g)}
  }
- const hub=svg("g",{class:"hub"}),label=new Date(mapMonth+"-01T00:00").toLocaleDateString("en-IN",{month:"short",year:"numeric"});
- hub.append(svg("circle",{r:54}),svg("text",{y:-18},label),svg("text",{y:2,class:"tout"},"↑ Spent "+money(data.spent)),svg("text",{y:22,class:"tin"},"↓ In "+money(data.got)));
+ const hub=svg("g",{class:"hub"}),words=wrapTitle(data.title),top=-14-words.length*9;
+ hub.append(svg("circle",{r:HUB}),...words.map((w,i)=>svg("text",{y:top+16+i*19,class:"title"},w)),...data.totals.map(([t,c],i)=>svg("text",{y:top+22+words.length*19+i*15,class:c},t)));
  const world=svg("g",{id:"world"});world.append(lines,nodes,hub);box.replaceChildren(world);
  mapTree={at,data};
  $("mname").textContent=new Date(mapMonth+"-01T00:00").toLocaleDateString("en-IN",{month:"long",year:"numeric"});
  $("mnext").disabled=mapMonth>=today.slice(0,7);
- $("mhelp").textContent=!data.left.length&&!data.right.length?"No transactions this month.":(mapMode=="cat"?"Left is money in, right is money out. Moved money isn’t counted as spending.":"Full amounts by route, including what you paid for friends.")+" Tap to open, drag to move, pinch to zoom.";
+ $("mhelp").textContent=!data.left.length&&!data.right.length?"No transactions this month.":mapFocus?"Newest first. Each branch shows whether it was Cash or Bank.":"Left is money in, right is money out. Moved money isn’t counted as spending.";
  const after=at.get(keep);
  if(before&&after&&mapView){mapView.x-=(after.x-before.x)*mapView.k;mapView.y-=(after.y-before.y)*mapView.k}
  if(refit||!mapView)fitMap();else moveMap();
@@ -957,10 +970,10 @@ function paintMap(refit,keep){
 function moveMap(){const w=$("world");if(w&&mapView)w.setAttribute("transform","translate("+mapView.x+" "+mapView.y+") scale("+mapView.k+")")}
 function fitMap(){
  const box=$("map"),r=box.getBoundingClientRect(),w=$("world");if(!r.width||!w){mapView=null;return}
- const b=w.getBBox(),k=Math.max(.6,Math.min(1.15,(r.width-16)/b.width,(r.height-60)/b.height));
+ const b=w.getBBox(),h=r.height-90,k=Math.max(.65,Math.min(1.15,(r.width-12)/b.width,h/b.height));
  // if everything can't fit at a readable size, start on the centre
- const cx=b.width*k>r.width?0:b.x+b.width/2,cy=b.height*k>r.height?0:b.y+b.height/2;
- mapView={k,x:r.width/2-cx*k,y:r.height/2-cy*k};moveMap();
+ const cx=b.width*k>r.width?0:b.x+b.width/2,cy=b.height*k>h?0:b.y+b.height/2;
+ mapView={k,x:r.width/2-cx*k,y:(r.height-44)/2-cy*k};moveMap();
 }
 function zoomMap(f,px,py){
  if(!mapView)return;const r=$("map").getBoundingClientRect();px??=r.width/2;py??=r.height/2;
@@ -977,8 +990,8 @@ function tapMap(id){
 function reveal(id){
  const kids=mapTree.at.get(id)?.kids,r=$("map").getBoundingClientRect();if(!kids?.length||!mapView)return;
  const k=mapView.k,slide=(lo,hi,size,first)=>hi-lo>size-16?first:lo<8?8-lo:hi>size-8?size-8-hi:0;
- const xs=kids.map(c=>mapView.x+c.x*k),ys=kids.map(c=>mapView.y+c.y*k),left=Math.min(...xs)-62*k,right=Math.max(...xs)+62*k,top=Math.min(...ys)-20*k,bottom=Math.max(...ys)+20*k;
- mapView.x+=slide(left,right,r.width,8-left);mapView.y+=slide(top,bottom,r.height-48,8-top);moveMap();
+ const xs=kids.map(c=>mapView.x+c.x*k),ys=kids.map(c=>mapView.y+c.y*k),left=Math.min(...xs)-88*k,right=Math.max(...xs)+88*k,top=Math.min(...ys)-20*k,bottom=Math.max(...ys)+20*k;
+ mapView.x+=slide(left,right,r.width,8-left);mapView.y+=slide(top,bottom,r.height-90,8-top);moveMap();
 }
 function drawInfo(){
  const box=$("minfo"),n=mapTree.at.get(mapSel)?.n;box.hidden=!n;if(!n)return box.replaceChildren();
@@ -1004,8 +1017,6 @@ function setupMap(){
  $("mzin").onclick=()=>zoomMap(1.25);$("mzout").onclick=()=>zoomMap(.8);$("mfit").onclick=fitMap;
  const month=step=>{const d=new Date(+mapMonth.slice(0,4),+mapMonth.slice(5)-1+step,1);mapMonth=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");mapSel="";paintMap(true)};
  $("mprev").onclick=()=>month(-1);$("mnext").onclick=()=>month(1);
- const mode=m=>{mapMode=m;mapSel="";$("mcat").setAttribute("aria-pressed",m=="cat");$("mroute").setAttribute("aria-pressed",m=="route");paintMap(true)};
- $("mcat").onclick=()=>mode("cat");$("mroute").onclick=()=>mode("route");
 }
 setupMap();
 function meta(){return{k:3,list:[],rules:{},...store.cats}}

@@ -198,7 +198,6 @@ input::placeholder,textarea::placeholder{color:#c4c4c8}
 .track{background:#ffffff14;box-shadow:inset 0 1px 3px #0008}.bar{background:linear-gradient(180deg,#fff,#b9bcc4);box-shadow:inset 0 1px 0 #fff}
 #viewer{background:#0008;-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%)}
 #vclose,#recs button[type=button]:not(.x){background:var(--lg),#ffffff0a;color:#fff;border:1px solid #ffffff29;box-shadow:var(--rim)}
-.mark-glass,header img{box-shadow:var(--rim)}
 .tabs button[aria-pressed=true]{background:transparent;box-shadow:none}
 .tabs button{position:relative;z-index:1}
 #lens{position:absolute;top:4px;bottom:4px;left:0;border-radius:24px;pointer-events:none;background:var(--lg),#ffffff14;box-shadow:var(--rim);transition:transform .45s cubic-bezier(.3,1.45,.5,1),width .3s}
@@ -210,6 +209,18 @@ button:active{transform:scale(.94);filter:brightness(1.25)}
 .rec{grid-template-columns:auto 1fr 1fr 1fr;column-gap:8px;overflow-wrap:normal}.rec>*{white-space:nowrap}
 .t>summary>b,.t>.body>.r>span:last-child{flex:none}
 @media(max-width:360px){.rec{font-size:12px}.find>input,input[type=date]{font-size:14px;padding-left:10px;padding-right:8px}#mhint{font-size:9px}}
+/* calmer glass: darker fill, thin rim, plain black behind */
+:root{--lg:linear-gradient(160deg,#ffffff12,#ffffff04 45%,#ffffff00 75%,#ffffff08);--rim:inset 0 1px 0 #ffffff33,0 6px 18px #0008}
+body::after{display:none}
+.c,.c.hero,.tabs,#mchips button,.mapbar button,.mapzoom button,#mhint,.chips button,.sw button,#all .e,input,select,textarea,.hero input{border-color:#ffffff1a}
+input,select,textarea,.hero input{background-color:#ffffff08}
+.tabs{background-color:#111113e6}
+#lens{background:#ffffff14;box-shadow:inset 0 1px 0 #ffffff40}
+button[type=submit],#add,#add2,#add3,#mchips button[aria-pressed=true],.sw button[aria-pressed=true],.chips button[aria-pressed=true],.grid button[aria-pressed=true],.hero button,.r>input+button,.calhead button{box-shadow:inset 0 1px 0 #fff}
+#map .hub circle{filter:drop-shadow(0 0 8px #ffffff40)}
+/* bill rows: date and drop-down no longer collide */
+.e>small+select{display:block;width:100%;max-width:100%;margin-top:8px}
+#srev .e>select{padding-left:6px;padding-right:2px;font-size:14px}
 </style></head><body>
 <div id="viewer" hidden><button type="button" id="vclose">Close</button><div id="vbody"></div></div>
 <div class="tabs"><button id="t1" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h15a3 3 0 013 3v7a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h11M16 13.5h.01"/></svg>Expenses</button><button id="t2" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg>Cash</button><button id="t5" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="4" cy="6" r="2"/><circle cx="4" cy="18" r="2"/><circle cx="20" cy="6" r="2"/><circle cx="20" cy="18" r="2"/><path d="M5.6 7.200L9.6 10M5.6 16.8L9.600 14M18.4 7.2L14.400 10M18.4 16.800L14.4 14"/></svg>Map</button><button id="t3" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 109 9h-9zM16 3.5A9 9 0 0120.500 8H16z"/></svg>Summary</button><button id="t4" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2zM3 10h18M8 3v4M16 3v4"/></svg>Archive</button></div>

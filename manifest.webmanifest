@@ -1,6 +1,6 @@
 {
-  "name": "Ryt - Record Your Transaction",
-  "short_name": "Ryt",
+  "name": "ryt - Record Your Transaction",
+  "short_name": "ryt",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#000000",

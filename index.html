@@ -1,12 +1,12 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Ryt</title>
+<title>ryt</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./icon-192.png?v=5">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Ryt">
+<meta name="apple-mobile-web-app-title" content="ryt">
 <meta name="claude:search" content="A phone-friendly daily expense tracker. Add cash and bank entries, pick a category, and see daily and monthly totals.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
 <style>
@@ -227,7 +227,7 @@ button[type=submit],#add,#add2,#add3,#mchips button[aria-pressed=true],.sw butto
 </style></head><body>
 <div id="viewer" hidden><button type="button" id="vclose">Close</button><div id="vbody"></div></div>
 <div class="tabs"><button id="t1" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h15a3 3 0 013 3v7a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h11M16 13.5h.01"/></svg>Expenses</button><button id="t2" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg>Cash</button><button id="t5" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="4" cy="6" r="2"/><circle cx="4" cy="18" r="2"/><circle cx="20" cy="6" r="2"/><circle cx="20" cy="18" r="2"/><path d="M5.6 7.200L9.6 10M5.6 16.8L9.600 14M18.4 7.2L14.400 10M18.4 16.800L14.4 14"/></svg>Map</button><button id="t3" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 109 9h-9zM16 3.5A9 9 0 0120.500 8H16z"/></svg>Summary</button><button id="t4" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2zM3 10h18M8 3v4M16 3v4"/></svg>Archive</button></div>
-<header style="display:flex;align-items:center;gap:12px;margin:4px 2px 14px"><span class="c" style="margin:0;padding:0;width:48px;height:48px;border-radius:15px;display:grid;place-items:center;flex:none"><img src="./icon-192.png?v=5" alt="" style="width:48px;height:48px;border-radius:15px;mix-blend-mode:screen"></span><b style="font-size:22px;font-weight:800;letter-spacing:-.02em">Ryt<small style="display:block;font-size:12px;font-weight:400;letter-spacing:0;opacity:.7">Record Your Transaction</small></b></header>
+<header style="display:flex;align-items:center;gap:12px;margin:4px 2px 14px"><span class="c" style="margin:0;padding:0;width:48px;height:48px;border-radius:15px;display:grid;place-items:center;flex:none"><img src="./icon-192.png?v=5" alt="" style="width:48px;height:48px;border-radius:15px;mix-blend-mode:screen"></span><b style="font-size:22px;font-weight:800;letter-spacing:-.02em">ryt<small style="display:block;font-size:12px;font-weight:400;letter-spacing:0;opacity:.7">Record Your Transaction</small></b></header>
 <div class="c" id="st" role="status">Loading your entries…</div>
 <div id="v1">
 <div class="c hero"><input type="month" id="mon" aria-label="Month"><div class="r"><div><small>Spent this month</small><br><b class="big" id="tot">–</b></div><div><small>Today</small><br><b id="today">–</b></div></div><small id="split"></small><small id="streak" style="display:block;margin-top:6px"></small><small id="soon" style="display:block;margin-top:6px"></small><button id="see">Loading entries…</button></div>

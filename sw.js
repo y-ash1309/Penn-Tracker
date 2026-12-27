@@ -1,5 +1,5 @@
-const CACHE="daily-expense-tracker-v35";
-const ASSETS=["./","./index.html","./manifest.webmanifest","./icon-192.png","./icon-512.png",
+const CACHE="ryt-v40";
+const ASSETS=["./","./index.html","./manifest.webmanifest","./icon-192.png?v=5","./icon-512.png?v=5",
 "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js",
 "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",
 "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"];

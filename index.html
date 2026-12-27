@@ -5,7 +5,7 @@
 <link rel="apple-touch-icon" href="./icon-192.png">
 <meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Penn-Tracker">
 <meta name="claude:search" content="A phone-friendly daily expense tracker. Add cash and bank entries, pick a category, and see daily and monthly totals.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap">
@@ -146,28 +146,70 @@ input,select,textarea{background:#141414;border:1px solid #262626;color:#fff}.he
 #vclose{position:sticky;top:0;z-index:1}#viewer{overscroll-behavior:contain}#viewer canvas{width:100%;border-radius:12px;margin-top:10px}
 button{touch-action:manipulation;transition:transform .1s,opacity .1s}button:active{transform:scale(.97);opacity:.8}button:disabled{opacity:.5}
 .billrow{margin-top:8px}#recs select{width:100%;margin-bottom:8px}#recs button.x{display:block;margin-left:auto}
-.mapbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.mapbar button{width:44px;height:40px;margin:0;font-size:20px;padding:0;background:#0d0d0d;color:#d4af37;border:1px solid #d4af3766}.mapbar b{font-size:17px;color:#fff}
+.mapbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.mapbar button{width:44px;height:40px;margin:0;font-size:20px;padding:0;background:#0d0d0d;color:#fff;border:1px solid #ffffff40}.mapbar b{font-size:17px;color:#fff}
 #mchips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}#mchips::-webkit-scrollbar{display:none}
-#mchips button{flex:none;width:auto;margin:0;display:flex;align-items:center;gap:6px;padding:6px 12px 6px 6px;border-radius:20px;background:#0d0d0d;color:#fff;border:1px solid #d4af3755;font-size:12px;font-weight:700;text-transform:uppercase;white-space:nowrap}
-#mchips i{font-style:normal;width:20px;height:20px;border-radius:50%;background:#2a2410;color:#d4af37;display:grid;place-items:center;font-size:11px}
-#mchips button[aria-pressed=true]{background:#d4af37;color:#000;border-color:#d4af37}#mchips button[aria-pressed=true] i{background:#000;color:#d4af37}
-#minfo{scroll-margin-bottom:100px}#mapbox{position:relative;margin:8px 0;height:60vh;min-height:380px;border-radius:24px;border:1px solid #d4af3766;overflow:hidden;background:radial-gradient(circle at 50% 46%,#5a4813 0,#1d1806 38%,#000 78%)}
+#mchips button{flex:none;width:auto;margin:0;display:flex;align-items:center;gap:6px;padding:6px 12px 6px 6px;border-radius:20px;background:#0d0d0d;color:#fff;border:1px solid #ffffff40;font-size:12px;font-weight:700;text-transform:uppercase;white-space:nowrap}
+#mchips i{font-style:normal;width:20px;height:20px;border-radius:50%;background:#ffffff24;color:#fff;display:grid;place-items:center;font-size:11px}
+#mchips button[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}#mchips button[aria-pressed=true] i{background:#000;color:#fff}
+#minfo{scroll-margin-bottom:100px}#mapbox{position:relative;margin:8px 0;height:60vh;min-height:380px;border-radius:24px;border:1px solid #ffffff40;overflow:hidden;background:radial-gradient(circle at 50% 46%,#4a4a50 0,#17171a 40%,#000 80%)}
 #map{width:100%;height:100%;display:block;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
-#mhint{position:absolute;left:0;right:0;bottom:0;padding:8px 10px;background:#d4af37;color:#000;font:600 10px/1.3 ui-monospace,Menlo,monospace;text-align:center;pointer-events:none}
+#mhint{position:absolute;left:0;right:0;bottom:0;padding:8px 10px;background:#fff;color:#000;font:600 10px/1.3 ui-monospace,Menlo,monospace;text-align:center;pointer-events:none}
 .mapzoom{position:absolute;right:8px;bottom:38px;display:flex;gap:6px}.mapzoom button{width:auto;min-width:36px;height:32px;margin:0;padding:0 10px;background:#000c;color:#fff;border:1px solid #ffffff55;border-radius:18px}
-#map path{fill:none;stroke-width:1.8}#map .node{cursor:pointer;outline:none}#map .node rect{stroke-width:1.5}
-#map path.in{stroke:#d4af37}#map .node.in rect{fill:#d4af37;stroke:#f3d97a}#map .node.in text{fill:#000}#map .node.in.leaf rect{fill:#0d0d0d;stroke:#d4af37}#map .node.in.leaf text{fill:#f3d97a}
+#map path{fill:none;stroke-width:1.8;stroke-linecap:round}#map .node{cursor:pointer;outline:none}#map .node rect{stroke-width:1.5}
+#map path.in{stroke:#fff}#map .node.in rect{fill:#fff;stroke:#fff}#map .node.in text{fill:#000}#map .node.in.leaf rect{fill:#0d0d0d;stroke:#fff}#map .node.in.leaf text{fill:#fff}
 #map path.out{stroke:#fff}#map .node.out rect{fill:#fff;stroke:#fff}#map .node.out text{fill:#000}#map .node.out.leaf rect{fill:#0d0d0d;stroke:#fff}#map .node.out.leaf text{fill:#fff}
 #map path.moved{stroke:#8a8a8a;stroke-dasharray:4 3}#map .node.moved rect{fill:#0d0d0d;stroke:#8a8a8a;stroke-dasharray:4 3}#map .node.moved text{fill:#ddd}
 #map path.due{stroke:#ff5a4f}#map .node.due rect,#map .node.red rect,#map .node.red.leaf rect,#map .node.due.leaf rect{fill:#3a0f0c;stroke:#ff5a4f}#map .node.due text,#map .node.red text,#map .node.red.leaf text,#map .node.due.leaf text{fill:#ffc4bf}
-#map .node:focus-visible rect,#map .node.sel rect{stroke:#d4af37;stroke-width:3.5}
+#map .node:focus-visible rect,#map .node.sel rect{stroke:#fff;stroke-width:3.5}
 #map text{fill:#fff;font-size:12px;font-weight:700;text-anchor:middle;pointer-events:none}#map text.sub{font-size:11px;opacity:.85}
-#map .toggle circle{fill:#000;stroke:#d4af37;stroke-width:1.5}#map .toggle path{stroke:#fff;stroke-width:2;fill:none}
-#map .hub circle{fill:#fff;stroke:#d4af37;stroke-width:6;filter:drop-shadow(0 0 18px #d4af37)}#map .hub text{fill:#000;font-size:11px}
-#map .hub text.title{font:800 18px "Avenir Next Condensed","HelveticaNeue-CondensedBold","Arial Narrow",sans-serif;letter-spacing:.3px}#map .hub text.tin{fill:#8a6d0b}
+#map .toggle circle{fill:#000;stroke:#fff;stroke-width:1.5}#map .toggle path{stroke:#fff;stroke-width:2;fill:none}
+#map .hub circle{fill:#fff;stroke:#fff;stroke-width:6;filter:drop-shadow(0 0 18px #fff)}#map .hub text{fill:#000;font-size:11px}
+#map .hub text.title{font:800 18px "Avenir Next Condensed","HelveticaNeue-CondensedBold","Arial Narrow",sans-serif;letter-spacing:.3px}#map .hub text.tin{fill:#ddd}
 #map .fresh{animation:pop-in .25s ease-out}@keyframes pop-in{from{opacity:0}}
 .legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;margin-bottom:6px}.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:currentColor}
-.legend .in{color:#d4af37}.legend .out{color:#fff}.legend .due{color:#ff5a4f}.legend .moved{color:#8a8a8a}
+.legend .in{color:#fff}.legend .out{color:#fff}.legend .due{color:#ff5a4f}.legend .moved{color:#8a8a8a}
+/* liquid glass */
+:root{--lg:linear-gradient(160deg,#ffffff2b,#ffffff0d 42%,#ffffff05 70%,#ffffff1a);--rim:inset 0 1px 0 #ffffff8c,inset 1px 0 0 #ffffff26,inset 0 -1px 0 #ffffff33,inset 0 -12px 24px #ffffff0a,0 10px 28px #0009}
+body::after{display:block;background:radial-gradient(circle at 0 10%,#ffffff30,transparent 42%),radial-gradient(circle at 100% 45%,#ffffff20,transparent 42%),radial-gradient(circle at 20% 95%,#ffffff26,transparent 45%)}
+.c,.c.hero,.tabs,#mapbox,#mchips button,.mapbar button,.mapzoom button,#mhint,.chips button,.sw button,.quick button,#all .e,input,select,textarea,.hero input{background-image:var(--lg);background-color:#ffffff0a;border:1px solid #ffffff29;box-shadow:var(--rim);-webkit-backdrop-filter:blur(20px) saturate(180%);backdrop-filter:blur(20px) saturate(180%)}
+#mapbox{background:radial-gradient(circle at 50% 46%,#4a4a50 0,#17171a 40%,#000 80%)}
+.quick .g{background-color:#4cbe5c1f}.quick .rd{background-color:#e0453a1f}.quick .bl{background-color:#7ab4ff1f}
+button[type=submit],#add,#add2,#add3,#mchips button[aria-pressed=true],.sw button[aria-pressed=true],.chips button[aria-pressed=true],.grid button[aria-pressed=true],.hero button{background:linear-gradient(180deg,#fff,#d9d9de);color:#000;box-shadow:inset 0 1px 0 #fff,inset 0 -3px 8px #0002,0 4px 16px #ffffff30}
+.tabs button[aria-pressed=true]{background:var(--lg);box-shadow:var(--rim)}
+#mchips i{background:#ffffff24;color:#fff}#mchips button[aria-pressed=true] i{background:#000;color:#fff}
+#mhint{left:10px;right:10px;bottom:8px;border-radius:14px;color:#fff}.mapzoom{bottom:50px}
+input::placeholder,textarea::placeholder{color:#c4c4c8}
+#map .node rect{stroke:#ffffff80;stroke-width:1}
+#map .node.out rect{fill:url(#gl-bright);stroke:#fff}
+#map .node.in rect,#map .node.in.leaf rect,#map .node.out.leaf rect,#map .node.moved rect{fill:url(#gl-clear)}
+#map .node.in text,#map .node.in.leaf text{fill:#fff}
+#map path.in{stroke:#b9bcc4}
+#map .hub circle{fill:url(#gl-hub);stroke:#ffffffb3;stroke-width:1.5;filter:drop-shadow(0 0 16px #ffffff66)}
+#map .hub .shine{fill:url(#gl-shine);pointer-events:none}
+#map .hub text,#map .hub text.title,#map .hub text.tin{fill:#000}
+.legend .in{color:#b9bcc4}
+@media(prefers-reduced-transparency:reduce){.c,.c.hero,.tabs,input,select,textarea{background:#141414;-webkit-backdrop-filter:none;backdrop-filter:none}}
+/* glass everywhere */
+.hero button,.r>input+button,.calhead button{background:linear-gradient(180deg,#fff,#d9d9de);color:#000;box-shadow:inset 0 1px 0 #fff,inset 0 -3px 8px #0002,0 4px 16px #ffffff30}
+#donut span{background:var(--lg),#17171a;box-shadow:var(--rim)}
+#donut{box-shadow:inset 0 2px 3px #ffffff80,0 8px 28px #000a}
+.grid button.now,.grid button[aria-pressed=true]{border-color:#ffffff80;box-shadow:var(--rim)}
+.grid button.now:not([aria-pressed=true]){background:var(--lg)}
+.track{background:#ffffff14;box-shadow:inset 0 1px 3px #0008}.bar{background:linear-gradient(180deg,#fff,#b9bcc4);box-shadow:inset 0 1px 0 #fff}
+#viewer{background:#0008;-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%)}
+#vclose,#recs button[type=button]:not(.x){background:var(--lg),#ffffff0a;color:#fff;border:1px solid #ffffff29;box-shadow:var(--rim)}
+.mark-glass,header img{box-shadow:var(--rim)}
+.tabs button[aria-pressed=true]{background:transparent;box-shadow:none}
+.tabs button{position:relative;z-index:1}
+#lens{position:absolute;top:4px;bottom:4px;left:0;border-radius:24px;pointer-events:none;background:var(--lg),#ffffff14;box-shadow:var(--rim);transition:transform .45s cubic-bezier(.3,1.45,.5,1),width .3s}
+button:active{transform:scale(.94);filter:brightness(1.25)}
+@media(prefers-reduced-motion:reduce){#lens{transition:none}}
+/* layout fixes */
+.key{display:flex;align-items:center;gap:8px}.key i{width:10px;height:10px;border-radius:50%;flex:none}.key b{margin-left:auto}
+.tabs{background-color:#141416d9}
+.rec{grid-template-columns:auto 1fr 1fr 1fr;column-gap:8px;overflow-wrap:normal}.rec>*{white-space:nowrap}
+.t>summary>b,.t>.body>.r>span:last-child{flex:none}
+@media(max-width:360px){.rec{font-size:12px}.find>input,input[type=date]{font-size:14px;padding-left:10px;padding-right:8px}#mhint{font-size:9px}}
 </style></head><body>
 <div id="viewer" hidden><button type="button" id="vclose">Close</button><div id="vbody"></div></div>
 <div class="tabs"><button id="t1" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h15a3 3 0 013 3v7a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h11M16 13.5h.01"/></svg>Expenses</button><button id="t2" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg>Cash</button><button id="t5" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="4" cy="6" r="2"/><circle cx="4" cy="18" r="2"/><circle cx="20" cy="6" r="2"/><circle cx="20" cy="18" r="2"/><path d="M5.6 7.200L9.6 10M5.6 16.8L9.600 14M18.4 7.2L14.400 10M18.4 16.800L14.4 14"/></svg>Map</button><button id="t3" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 109 9h-9zM16 3.5A9 9 0 0120.500 8H16z"/></svg>Summary</button><button id="t4" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2zM3 10h18M8 3v4M16 3v4"/></svg>Archive</button></div>
@@ -215,7 +257,13 @@ button{touch-action:manipulation;transition:transform .1s,opacity .1s}button:act
 <div id="v5" hidden>
 <div class="mapbar"><button type="button" id="mprev" aria-label="Previous month">‹</button><b id="mname"></b><button type="button" id="mnext" aria-label="Next month">›</button></div>
 <div id="mchips" role="group" aria-label="Branches"></div>
-<div id="mapbox"><svg id="map" role="group" aria-label="Money map"></svg><div class="mapzoom"><button type="button" id="mzin" aria-label="Zoom in">＋</button><button type="button" id="mzout" aria-label="Zoom out">－</button><button type="button" id="mfit">Fit</button></div><div id="mhint">Tap ＋ to open · drag to move · pinch to zoom</div></div>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+<linearGradient id="gl-bright" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#cfd1d8"/></linearGradient>
+<linearGradient id="gl-clear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#77777f"/><stop offset=".45" stop-color="#2b2b30"/><stop offset="1" stop-color="#3d3d44"/></linearGradient>
+<radialGradient id="gl-hub" cx=".35" cy=".25" r=".9"><stop offset="0" stop-color="#fff"/><stop offset=".65" stop-color="#e4e5ea"/><stop offset="1" stop-color="#b4b7c0"/></radialGradient>
+<linearGradient id="gl-shine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs></svg>
+<div id="mapbox"><svg id="map" role="group" aria-label="Money map"></svg><div class="mapzoom"><button type="button" id="mzin" aria-label="Zoom in">＋</button><button type="button" id="mzout" aria-label="Zoom out">－</button><button type="button" id="mfit">Fit</button></div><div id="mhint">Tap ＋ to open · drag a side to slide it · pinch</div></div>
 <div class="legend"><span class="in">Money in</span><span class="out">Money out</span><span class="due">Due</span><span class="moved">Moved</span></div>
 <small id="mhelp"></small>
 <div class="c" id="minfo" hidden></div>
@@ -230,12 +278,12 @@ button{touch-action:manipulation;transition:transform .1s,opacity .1s}button:act
 <script>
 const C=["Food & Dining","Groceries","Shopping","Travel & Fuel","Mobile & Internet","Bills & Utilities","Health","Entertainment","People","Uncategorised","Other","Savings & Investment","Cash Withdrawal","Cash Deposit","Paid for Others","Money Received","Interest","Salary"];
 const ICON=["🍽️","🛒","🛍️","🚕","📱","💡","💊","🎬","👥","❓","📦","📈","🏧","🏧","🤝","💰","🏦","💼"];
-var mapAll=[],mapMonth,mapOpen=new Set(),mapView=null,mapSel="",mapTree=null,mapFocus="";
+var mapAll=[],mapMonth,mapOpen=new Set(),mapView=null,mapSel="",mapTree=null,mapFocus="",mapFrame=0,mapLast=0;const mapPos=new Map();
 const MORE={"EMI & Loans":"💳","Insurance":"🛡️","Education":"🎓","Personal Care":"💇","Bank Charges":"🧾"};
 // Built-in categories use ICON (same order as C); categories you add get a tag.
 const icon=c=>{const i=C.indexOf(c);return MORE[c]||(i>=0&&i<ICON.length?ICON[i]:"🏷️")};
 const bar=(c,v,max)=>{const d=el("div",null,"e"),t=el("div",null,"r"),b=el("div",null,"bar");t.append(el("span",icon(c)+" "+c),el("b",money(v)));b.style.width=Math.max(3,v/max*100)+"%";d.append(t,b);return d};
-const $=i=>document.getElementById(i),money=n=>"₹"+n.toLocaleString("en-IN",{maximumFractionDigits:2});
+const $=i=>document.getElementById(i),money=n=>{const v=Math.round(n*100)/100;return(v<0?"−₹":"₹")+Math.abs(v).toLocaleString("en-IN",{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2})};
 const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
 const now=new Date(),today=new Date(now-now.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 $("date").value=today;$("mon").value=today.slice(0,7);C.forEach(c=>$("cat").add(new Option(c)));
@@ -896,6 +944,7 @@ async function billText(file){
  finally{late=true;clearTimeout(timer);if(worker)worker.terminate();else work.catch(()=>{}).finally(()=>worker?.terminate())}
 }
 // ---------- money map ----------
+
 function drawMap(all){mapAll=all;mapMonth=mapMonth||today.slice(0,7);try{paintMap(false)}catch(e){console.error(e);$("mhelp").textContent="The map couldn’t be drawn. Your entries are safe."}}
 function focusData(rows,cat){
  const a=rows.filter(r=>r.c==cat),inn=a.every(r=>r.dir=="in"),val=r=>inn||["Cash Withdrawal","Cash Deposit","Savings & Investment","Paid for Others"].includes(cat)?r.a:r2(r.a-(r.less||0));
@@ -938,7 +987,8 @@ function wrapTitle(t){const out=[];for(const w of t.toUpperCase().split(/\s+/)){
 function paintMap(refit,keep){
  const box=$("map");if(!mapAll)return;
  const data=mapData(),before=mapTree&&mapTree.at.get(keep),seen=new Set(mapTree?mapTree.at.keys():[]),at=new Map(),W=124,H=40,GAP=38,HUB=66;
- const lines=svg("g",{}),nodes=svg("g",{});
+ const lines=svg("g",{}),nodes=svg("g",{}),all=[];
+ if(refit)mapPos.clear();
  for(const [list,side] of [[data.left,-1],[data.right,1]]){
   let row=0;const placed=[];
   const place=(n,depth,from)=>{const flow=n.moved?"moved":n.red&&n.kids||n.due?"due":n.flow||from,kids=mapOpen.has(n.id)&&n.kids?n.kids.map(k=>place(k,depth+1,flow)):[];
@@ -946,39 +996,74 @@ function paintMap(refit,keep){
   const tops=list.map(n=>place(n,0,side<0?"in":"out"));if(!tops.length)continue;
   const mid=(tops[0].y+tops[tops.length-1].y)/2;
   for(const it of placed){it.y-=mid;it.x=side*(HUB+28+W/2+it.depth*(W+GAP));at.set(it.n.id,it)}
-  const link=(x1,y1,x2,y2,flow)=>lines.append(svg("path",{class:flow,d:"M"+x1+" "+y1+"C"+(x1+x2)/2+" "+y1+" "+(x1+x2)/2+" "+y2+" "+x2+" "+y2}));
-  for(const it of tops)link(side*(HUB-3),it.y*.15,it.x-side*W/2,it.y,it.flow);
+  const far=Math.max(1,...placed.map(it=>Math.abs(it.y))),big=Math.max(1,...tops.map(it=>it.n.value||0));
+  // bow the rows into a soft arc around the centre
+  for(const it of placed){it.side=side;it.x-=side*22*(it.y/far)**2}
+  const link=(it,parent)=>{it.parent=parent;it.path=svg("path",{class:it.flow,style:"stroke-opacity:.85;stroke-width:"+(parent?1.4:1.5+3.5*Math.sqrt(Math.max(0,it.n.value||0)/big))});lines.append(it.path)};
+  for(const it of tops)link(it,null);
   for(const it of placed){
-   for(const k of it.kids)link(it.x+side*(W/2+22),it.y,k.x-side*W/2,k.y,k.flow);
-   const n=it.n,open=mapOpen.has(n.id),g=svg("g",{class:"node "+it.flow+(n.kids?"":" leaf")+(n.red?" red":"")+(mapSel==n.id?" sel":"")+(seen.size&&!seen.has(n.id)?" fresh":""),transform:"translate("+it.x+" "+it.y+")",tabindex:0,role:"button","data-id":n.id,"aria-label":n.name+", "+n.sub});
+   for(const k of it.kids)link(k,it);
+   all.push(it);
+   const n=it.n,open=mapOpen.has(n.id),g=svg("g",{class:"node "+it.flow+(n.kids?"":" leaf")+(n.red?" red":"")+(mapSel==n.id?" sel":"")+(seen.size&&!seen.has(n.id)?" fresh":""),tabindex:0,role:"button","data-id":n.id,"aria-label":n.name+", "+n.sub});
    g.append(svg("rect",{x:-W/2,y:-H/2,width:W,height:H,rx:H/2}),svg("text",{y:-3},cut(n.name,16)),svg("text",{y:12,class:"sub"},cut(n.sub,20)));
    if(n.kids){g.setAttribute("aria-expanded",open);const t=svg("g",{class:"toggle",transform:"translate("+side*(W/2+12)+" 0)"});t.append(svg("circle",{r:10}),svg("path",{d:open?"M-4 0H4":"M-4 0H4M0 -4V4"}));g.append(t)}
-   nodes.append(g)}
+   it.g=g;nodes.append(g)}
  }
  const hub=svg("g",{class:"hub"}),words=wrapTitle(data.title),top=-14-words.length*9;
- hub.append(svg("circle",{r:HUB}),...words.map((w,i)=>svg("text",{y:top+16+i*19,class:"title"},w)),...data.totals.map(([t,c],i)=>svg("text",{y:top+22+words.length*19+i*15,class:c},t)));
+ hub.append(svg("circle",{r:HUB}),svg("ellipse",{class:"shine",cx:0,cy:-HUB*.58,rx:HUB*.66,ry:HUB*.32}),...words.map((w,i)=>svg("text",{y:top+16+i*19,class:"title"},w)),...data.totals.map(([t,c],i)=>svg("text",{y:top+22+words.length*19+i*15,class:c},t)));
  const world=svg("g",{id:"world"});world.append(lines,nodes,hub);box.replaceChildren(world);
- mapTree={at,data};
+ mapTree={at,data,all};
+ // new branches grow out of their parent; the rest glide from where they were
+ for(const it of all)if(!mapPos.has(it.n.id)){const from=it.parent&&mapPos.get(it.parent.n.id);mapPos.set(it.n.id,{x:from?from.x:0,y:from?from.y:0,vx:0,vy:0})}
+ for(const id of [...mapPos.keys()])if(!at.has(id))mapPos.delete(id);
  $("mname").textContent=new Date(mapMonth+"-01T00:00").toLocaleDateString("en-IN",{month:"long",year:"numeric"});
  $("mnext").disabled=mapMonth>=today.slice(0,7);
  $("mhelp").textContent=!data.left.length&&!data.right.length?"No transactions this month.":mapFocus?"Newest first. Each branch shows whether it was Cash or Bank.":"Left is money in, right is money out. Moved money isn’t counted as spending.";
  const after=at.get(keep);
- if(before&&after&&mapView){mapView.x-=(after.x-before.x)*mapView.k;mapView.y-=(after.y-before.y)*mapView.k}
+ if(before&&after&&mapView)mapView.off[after.side].y-=after.y-before.y;
  if(refit||!mapView)fitMap();else moveMap();
  drawInfo();
 }
-function moveMap(){const w=$("world");if(w&&mapView)w.setAttribute("transform","translate("+mapView.x+" "+mapView.y+") scale("+mapView.k+")")}
+// the hub is pinned to the middle of the box; only the two sides slide
+function mapSize(){const b=$("map");return{w:b.clientWidth,h:b.clientHeight-90}}
+function moveMap(){if(!mapFrame)mapFrame=requestAnimationFrame(stepMap)}
+function stepMap(time){
+ mapFrame=0;const w=$("world"),{w:width,h}=mapSize();if(!w||!mapView||!width)return;
+ const calm=matchMedia("(prefers-reduced-motion:reduce)").matches,dt=Math.min(2,(time-(mapLast||time-16))/16.7);mapLast=time;
+ if(mapView.goal){mapView.k+=(mapView.goal-mapView.k)*(calm?1:.12*dt);if(Math.abs(mapView.goal-mapView.k)<.004)mapView.goal=0}
+ w.setAttribute("transform","translate("+width/2+" "+h/2+") scale("+mapView.k+")");
+ let busy=!!mapView.goal,i=0;
+ for(const it of mapTree.all){
+  const p=mapPos.get(it.n.id),o=mapView.off[it.side],tx=it.x+o.x,ty=it.y+o.y;i++;
+  if(calm){p.x=tx;p.y=ty}
+  else{p.vx=(p.vx+(tx-p.x)*.07*dt)*.74**dt;p.vy=(p.vy+(ty-p.y)*.07*dt)*.74**dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+   if(Math.abs(tx-p.x)+Math.abs(ty-p.y)>.3)busy=true}
+  // a slow drift, each node slightly out of step with the next
+  it.sx=p.x+(calm?0:Math.sin(time/1900+i*.9)*1.6);it.sy=p.y+(calm?0:Math.cos(time/1500+i*1.3)*2.4);
+  it.g.setAttribute("transform","translate("+it.sx+" "+it.sy+")");
+ }
+ for(const it of mapTree.all){
+  const s=it.side,q=it.parent,x2=it.sx-s*62,y2=it.sy;let x1,y1,c1x,c1y;
+  if(q){x1=q.sx+s*84;y1=q.sy;c1x=x1+(x2-x1)*.55;c1y=y1}
+  else{const a=Math.atan2(y2*.45,Math.abs(x2));x1=s*Math.cos(a)*63;y1=Math.sin(a)*63;c1x=x1+s*Math.cos(a)*34;c1y=y1+Math.sin(a)*34}
+  it.path.setAttribute("d","M"+x1+" "+y1+"C"+c1x+" "+c1y+" "+(x2-(x2-x1)*.55)+" "+y2+" "+x2+" "+y2);
+ }
+ if(!calm||busy)moveMap();
+}
+// keep each side from being dragged out of reach
+function slideSide(side,dx,dy){
+ const list=mapTree.all.filter(it=>it.side==side);if(!list.length)return;
+ const o=mapView.off[side],{w}=mapSize(),edge=Math.max(...list.map(it=>Math.abs(it.x)))+86,tall=Math.max(...list.map(it=>Math.abs(it.y))),room=Math.max(0,edge-w/2/mapView.k);
+ o.x=side*Math.max(-room,Math.min(0,side*(o.x+dx)));
+ o.y=Math.max(-tall,Math.min(tall,o.y+dy));moveMap();
+}
 function fitMap(){
- const box=$("map"),r=box.getBoundingClientRect(),w=$("world");if(!r.width||!w){mapView=null;return}
- const b=w.getBBox(),h=r.height-90,k=Math.max(.65,Math.min(1.15,(r.width-12)/b.width,h/b.height));
- // if everything can't fit at a readable size, start on the centre
- const cx=b.width*k>r.width?0:b.x+b.width/2,cy=b.height*k>h?0:b.y+b.height/2;
- mapView={k,x:r.width/2-cx*k,y:(r.height-44)/2-cy*k};moveMap();
+ const {w,h}=mapSize();if(!w||!$("world")){mapView=null;return}
+ const x=Math.max(70,...mapTree.all.map(it=>Math.abs(it.x)+90)),y=Math.max(90,...mapTree.all.map(it=>Math.abs(it.y)+24));
+ // if everything can't fit at a readable size, the sides can be slid into view
+ mapView={k:Math.max(.5,Math.min(1.15,w/2/x,h/2/y)),off:{"-1":{x:0,y:0},1:{x:0,y:0}}};stepMap(performance.now());
 }
-function zoomMap(f,px,py){
- if(!mapView)return;const r=$("map").getBoundingClientRect();px??=r.width/2;py??=r.height/2;
- const k=Math.max(.3,Math.min(2.5,mapView.k*f)),q=k/mapView.k;mapView={k,x:px-(px-mapView.x)*q,y:py-(py-mapView.y)*q};moveMap();
-}
+function zoomMap(f){if(!mapView)return;mapView.goal=0;mapView.k=Math.max(.3,Math.min(2.5,mapView.k*f));moveMap()}
 function tapMap(id){
  const it=mapTree.at.get(id);if(!it)return;
  if(it.n.kids){mapOpen.has(id)?mapOpen.delete(id):mapOpen.add(id);mapSel=""}else mapSel=mapSel==id?"":id;
@@ -986,12 +1071,12 @@ function tapMap(id){
  if(it.n.kids&&mapOpen.has(id))reveal(id);
  $("map").querySelector('[data-id="'+CSS.escape(id)+'"]')?.focus({preventScroll:true});
 }
-// after opening a branch, slide just enough to bring its children into view
+// after opening a branch, ease the zoom out until it fits around the fixed hub
 function reveal(id){
- const kids=mapTree.at.get(id)?.kids,r=$("map").getBoundingClientRect();if(!kids?.length||!mapView)return;
- const k=mapView.k,slide=(lo,hi,size,first)=>hi-lo>size-16?first:lo<8?8-lo:hi>size-8?size-8-hi:0;
- const xs=kids.map(c=>mapView.x+c.x*k),ys=kids.map(c=>mapView.y+c.y*k),left=Math.min(...xs)-88*k,right=Math.max(...xs)+88*k,top=Math.min(...ys)-20*k,bottom=Math.max(...ys)+20*k;
- mapView.x+=slide(left,right,r.width,8-left);mapView.y+=slide(top,bottom,r.height-90,8-top);moveMap();
+ const kids=mapTree.at.get(id)?.kids,{w}=mapSize();if(!kids?.length||!mapView)return;
+ const x=Math.max(...kids.map(c=>Math.abs(c.x)))+68;
+ mapView.goal=Math.max(.5,Math.min(mapView.k,w/2/x));
+ const side=mapTree.at.get(id).side,over=Math.min(24,x-w/2/mapView.goal);if(over>0)mapView.off[side].x=-side*over;moveMap();
 }
 function drawInfo(){
  const box=$("minfo"),n=mapTree.at.get(mapSel)?.n;box.hidden=!n;if(!n)return box.replaceChildren();
@@ -1007,12 +1092,12 @@ function setupMap(){
  const spot=e=>{const r=box.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
  box.addEventListener("pointerdown",e=>{if(!pts.size){moved=0;hit=e.target.closest(".node")?.dataset.id}else moved=99;pts.set(e.pointerId,spot(e));box.setPointerCapture(e.pointerId)});
  box.addEventListener("pointermove",e=>{const was=pts.get(e.pointerId);if(!was||!mapView)return;const now=spot(e);
-  if(pts.size==1){moved+=Math.hypot(now.x-was.x,now.y-was.y);mapView.x+=now.x-was.x;mapView.y+=now.y-was.y;moveMap()}
-  else{const o=[...pts].find(([id])=>id!=e.pointerId)[1],d0=Math.hypot(was.x-o.x,was.y-o.y),d1=Math.hypot(now.x-o.x,now.y-o.y);mapView.x+=(now.x-was.x)/2;mapView.y+=(now.y-was.y)/2;if(d0)zoomMap(d1/d0,(now.x+o.x)/2,(now.y+o.y)/2)}
+  if(pts.size==1){moved+=Math.hypot(now.x-was.x,now.y-was.y);if(moved>=8)slideSide(now.x<box.clientWidth/2?-1:1,(now.x-was.x)/mapView.k,(now.y-was.y)/mapView.k)}
+  else{const o=[...pts].find(([id])=>id!=e.pointerId)[1],d0=Math.hypot(was.x-o.x,was.y-o.y),d1=Math.hypot(now.x-o.x,now.y-o.y);if(d0)zoomMap(d1/d0)}
   pts.set(e.pointerId,now)});
  box.addEventListener("pointerup",e=>{pts.delete(e.pointerId);if(!pts.size&&moved<8&&hit)tapMap(hit)});
  box.addEventListener("pointercancel",e=>pts.delete(e.pointerId));
- box.addEventListener("wheel",e=>{e.preventDefault();const q=spot(e);zoomMap(e.deltaY<0?1.1:.9,q.x,q.y)},{passive:false});
+ box.addEventListener("wheel",e=>{e.preventDefault();zoomMap(e.deltaY<0?1.1:.9)},{passive:false});
  box.addEventListener("keydown",e=>{const id=e.target.dataset?.id;if(id&&(e.key=="Enter"||e.key==" ")){e.preventDefault();tapMap(id)}});
  $("mzin").onclick=()=>zoomMap(1.25);$("mzout").onclick=()=>zoomMap(.8);$("mfit").onclick=fitMap;
  const month=step=>{const d=new Date(+mapMonth.slice(0,4),+mapMonth.slice(5)-1+step,1);mapMonth=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");mapSel="";paintMap(true)};
@@ -1142,4 +1227,10 @@ $("sread").onclick=async()=>{const f=$("sf").files[0],say=t=>$("smsg").textConte
 sync();
 for(const id of ["cat","hc","bc","kc"])$(id).after(pickNew($(id)));
 $("kc").value="Bills & Utilities";
-</script></body></html>
+</script><script>
+// a glass lens that slides to the chosen tab
+(()=>{const bar=document.querySelector(".tabs"),lens=document.createElement("i");lens.id="lens";lens.setAttribute("aria-hidden","true");bar.prepend(lens);
+const move=()=>{const b=bar.querySelector('[aria-pressed="true"]');if(!b||!b.offsetWidth)return;lens.style.width=b.offsetWidth+"px";lens.style.transform="translateX("+b.offsetLeft+"px)"};
+new MutationObserver(move).observe(bar,{subtree:true,attributes:true,attributeFilter:["aria-pressed"]});addEventListener("resize",move);document.fonts.ready.then(move);move()})();
+</script>
+</body></html>

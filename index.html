@@ -242,7 +242,32 @@ button[type=submit],#add,#add2,#add3,#mchips button[aria-pressed=true],.sw butto
 #v5 #map .hub text{fill:#fff;font-size:10px}#v5 #map .hub text.title{font:800 15px 'Plus Jakarta Sans',system-ui,sans-serif}#v5 #map .hub text.tin{fill:#4cbe5c}#v5 #map .hub text.tout{fill:#fff}
 .legend .in{color:#4cbe5c}.legend .moved{color:#7ab4ff}.legend .out{color:#fff}
 #v5 #mby button{min-width:0;padding:9px 0;font-size:14px}
-</style></head><body>
+</style><style>
+html.onmap{background:#000!important}html.onmap body{background:transparent!important}
+#bg{display:none;position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+html.onmap #bg{display:block}
+#v5 #mper{display:block;width:auto;margin:0 auto 8px;padding:11px 22px;border-radius:99px;background-color:#141414;border:1px solid #262626;color:#fff;font-weight:600;box-shadow:none;text-align:center}
+#v5 #mapbox{background:#0a0a0a8c}
+#v5 #map path{stroke-linecap:round}
+#v5 #map path:not(.pulse){opacity:.72}
+#v5 #map .toggle path{opacity:1}
+#v5 #map path.pulse{stroke-width:2.2;stroke-dasharray:22 178;animation:flow 4.5s linear infinite;pointer-events:none}
+#v5 #map path.pulse.out{stroke:#fff}#v5 #map path.pulse.in{stroke:#b9ffc4}#v5 #map path.pulse.moved{stroke:#cfe3ff;stroke-dasharray:22 178}#v5 #map path.pulse.due{stroke:#ffc4bf}
+#v5 #map path.pulse.rev{animation-direction:reverse}
+@keyframes flow{from{stroke-dashoffset:22}to{stroke-dashoffset:-178}}
+@media(prefers-reduced-motion:reduce){#v5 #map path.pulse{display:none}}
+#v5 #tilt{display:block;width:auto;margin:10px auto;padding:10px 18px;border-radius:99px;background:#141414;border:1px solid #262626;color:#fff;font-size:13px;box-shadow:none}
+#v5 #tilt[hidden]{display:none}
+</style>
+<style>
+.sfall{padding:14px}
+.sf{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.sf div{background:#141414;border:1px solid #222;border-radius:14px;padding:10px 12px}
+.sf small{display:block;color:#9b9b9f;font-size:12px}.sf b{font-size:18px;color:#fff}
+.sf .got b{color:#4cbe5c}.sf .owe b{color:#f2a94e}
+#msplit{background:#0a0a0acc;border:1px solid #222;border-radius:24px;padding:14px 14px 4px;margin:12px 0}
+</style>
+</head><body>
 <div id="viewer" hidden><button type="button" id="vclose">Close</button><div id="vbody"></div></div>
 <div class="tabs"><button id="t1" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h15a3 3 0 013 3v7a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h11M16 13.5h.01"/></svg>Expenses</button><button id="t2" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg>Cash</button><button id="t5" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="4" cy="6" r="2"/><circle cx="4" cy="18" r="2"/><circle cx="20" cy="6" r="2"/><circle cx="20" cy="18" r="2"/><path d="M5.6 7.200L9.6 10M5.6 16.8L9.600 14M18.4 7.2L14.400 10M18.4 16.800L14.4 14"/></svg>Map</button><button id="t3" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 109 9h-9zM16 3.5A9 9 0 0120.500 8H16z"/></svg>Summary</button><button id="t4" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2zM3 10h18M8 3v4M16 3v4"/></svg>Archive</button></div>
 <header style="display:flex;align-items:center;gap:12px;margin:4px 2px 14px"><span class="c" style="margin:0;padding:0;width:48px;height:48px;border-radius:15px;display:grid;place-items:center;flex:none"><img src="./icon-192.png?v=5" alt="" style="width:48px;height:48px;border-radius:15px;mix-blend-mode:screen"></span><b style="font-size:22px;font-weight:800;letter-spacing:-.02em">ryt<small style="display:block;font-size:12px;font-weight:400;letter-spacing:0;opacity:.7">Record Your Transaction</small></b></header>
@@ -287,7 +312,7 @@ button[type=submit],#add,#add2,#add3,#mchips button[aria-pressed=true],.sw butto
 <div id="v3" hidden><div class="c hero"><b>Where your money went</b><div id="donut"><span id="mid">…</span></div><div id="ins">Waiting for your entries…</div></div><details class="c fold"><summary>Reconcile cash &amp; bank</summary><small>Count your cash, check your bank app and enter both.</small><input id="rc" type="number" inputmode="decimal" step="0.01" placeholder="Actual cash in hand ₹" aria-label="Actual cash in hand"><input id="rb" type="number" inputmode="decimal" step="0.01" placeholder="Actual bank balance ₹" aria-label="Actual bank balance"><div id="rec"></div><button type="button" id="radj" hidden></button><small id="rmsg" role="status"></small></details>
 <div class="c"><b>Overall</b><div id="all"></div></div><details class="c fold"><summary>Month by month</summary><div id="months"></div></details><details class="c fold"><summary>Categories</summary><div id="allcats"></div></details><details class="c fold"><summary>Forgone dues</summary><div id="forgone"></div></details><details class="c fold"><summary>Splits by person</summary><div id="people"></div></details></div>
 <div id="v5" hidden>
-<div id="mby" role="group" aria-label="Map period"><button type="button" data-by="day" aria-pressed="false">Day</button><button type="button" data-by="week" aria-pressed="false">Week</button><button type="button" data-by="month" aria-pressed="true">Month</button><button type="button" data-by="year" aria-pressed="false">Year</button></div>
+<select id="mper" aria-label="Map period"><option value="day">Day</option><option value="week">Week</option><option value="month" selected>Month</option><option value="year">Year</option></select>
 <div class="mapbar"><button type="button" id="mprev" aria-label="Previous month">‹</button><b id="mname"></b><button type="button" id="mnext" aria-label="Next month">›</button></div>
 <div id="mchips" role="group" aria-label="Branches"></div>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
@@ -298,7 +323,9 @@ button[type=submit],#add,#add2,#add3,#mchips button[aria-pressed=true],.sw butto
 </defs></svg>
 <div id="mapbox"><svg id="map" role="group" aria-label="Money map"></svg><div class="mapzoom"><button type="button" id="mzin" aria-label="Zoom in">＋</button><button type="button" id="mzout" aria-label="Zoom out">－</button><button type="button" id="mfit">Fit</button></div><div id="mhint">Tap ＋ to open · drag a side to slide it · pinch</div></div>
 <div class="legend"><span class="in">Money in</span><span class="out">Money out</span><span class="due">Due</span><span class="moved">Moved</span></div>
+<div id="msplit" hidden></div>
 <small id="mhelp"></small>
+<button type="button" id="tilt" hidden>Turn on tilt motion</button>
 <div class="c" id="minfo" hidden></div>
 </div>
 <div id="v4" hidden>
@@ -351,6 +378,8 @@ function draw(){
  $("split").textContent="Cash "+money(sum(spend.filter(r=>r.mode=="Cash")))+" · Bank "+money(sum(spend.filter(r=>r.mode=="Bank")));
  $("cats").replaceChildren(...C.map(c=>[c,sum(spend.filter(r=>r.c==c))]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).map(([c,v],i,a)=>bar(c,v,a[0][1])));
  const row=(r,pre)=>{
+  // Details are built only when a row is opened, so long lists stay quick.
+  const details=()=>{
   const s=el("select");s.setAttribute("aria-label","Category");C.forEach(c=>s.add(new Option(c)));s.add(newOption());s.value=r.c;
   s.onchange=()=>{if(s.value=="+")return;try{setCategory(r,s.value)}catch(e){fail(e)}};
   const edit=el("div",null,"r");edit.append(s);
@@ -362,9 +391,11 @@ function draw(){
   if(r.n)body.push(el("small",r.n));
   if(r.split)body.push(pair("Your share",money(r2(r.a-r.less))),pair("Others’ share",money(r2(r.less))));
   if(r.back)body.push(pair("Paid back to you",money(r.back)));
+  return body.concat(related(r,all))};
   const tag=r.split?" · Split"+(r.due?" · Due "+money(r.due):""):r.back?" · Repayment":"";
-  body=body.concat(related(r,all));
-  const node=fold(pre+key(r),icon(r.c)+" "+(r.n||r.c),r.c+" · "+(r.virtual?"Cancelled out":r.mode)+tag,(r.dir=="in"?"+":"")+money(r.a),body);
+  const node=fold(pre+key(r),icon(r.c)+" "+(r.n||r.c),r.c+" · "+(r.virtual?"Cancelled out":r.mode)+tag,(r.dir=="in"?"+":"")+money(r.a),[]);
+  let filled=false;const fill=()=>{if(filled||!node.open)return;filled=true;node.querySelector(".body").append(...details())};
+  node.addEventListener("toggle",fill);fill();
   if(r.dir=="in")node.classList.add("in");if(r.due)node.classList.add("owing");return node};
  const rows=[];let day="";
  for(const r of m){
@@ -549,6 +580,14 @@ const income=a=>a.reduce((s,r)=>s+r.a-(r.back||0),0);
 // Cash marked received without a linked entry still counts towards cash in hand.
 const cashBack=()=>{const ins=incoming();return splits().flatMap(b=>b.shares.filter(x=>x.how=="Cash").map(x=>[x.on||b.d,x.n,r2(x.amt-linked(x,ins)-x.off)])).filter(x=>x[2]>0)};
 let pays=[];
+// What you paid, your share of it, what has come back and what is still due.
+function splitBox(list){
+ const ins=incoming();let paid=0,theirs=0,got=0,due=0,gone=0;
+ for(const b of list){paid+=b.total;for(const y of b.shares){theirs+=y.amt;got+=gotOf(y,ins);due+=dueOf(y,ins);gone+=waivedOf(y,ins)}}
+ const box=el("div",null,"sf");
+ for(const [l,v,c] of [["You paid",paid],["Your share",paid-theirs],["Got back",got,"got"],["Still due",due,"owe"],...(gone?[["Forgone",gone]]:[])]){const d=el("div",null,c);d.append(el("small",l),el("b",money(r2(v))));box.append(d)}
+ return box;
+}
 function drawCash(all){
  pays=all.filter(r=>!r.virtual&&r.dir=="out"&&!["Savings & Investment","Cash Withdrawal","Cash Deposit"].includes(r.c)).sort((a,b)=>b.d.localeCompare(a.d));
  const keep=$("pay").value;
@@ -563,7 +602,7 @@ function drawCash(all){
  $("bal").textContent="Got back "+money(r2(cash))+" cash · "+money(r2(bank))+" bank";
  $("recs").replaceChildren(...a.map(b=>{const d=el("div",null,"e"),top=el("div",null,"r"),x=el("button","✕","x"),bill=byKey.get(b.ref);
   top.append(el("span",b.who),el("b",money(b.total)));
-  d.append(top,el("small",day(b.d)+" · your share "+money(r2(b.total-b.shares.reduce((s,y)=>s+y.amt,0)))+(bill?" · paid by "+bill.mode:" · bill entry was deleted")));
+  d.append(top,el("small",day(b.d)+(bill?" · paid by "+bill.mode:" · bill entry was deleted")),splitBox([b]));
   const save=change=>{const shares=b.shares.map(z=>({...z,links:[...(z.links||[])]}));change(shares);col.doc(b.id).update({shares}).catch(fail2)};
   const row=(text,label,act)=>{const l=el("div",null,"r"),u=el("button","✕","x");u.type="button";u.setAttribute("aria-label",label);u.onclick=act;l.append(el("small",text),u);d.append(l)};
   b.shares.forEach((y,i)=>{const got=gotOf(y,ins),need=r2(y.amt-linked(y,ins)-y.off-(y.how=="Pending"?y.waived||0:0)),left=dueOf(y,ins),gone=waivedOf(y,ins),head=el("div",null,"r");
@@ -590,7 +629,8 @@ function drawCash(all){
   billBox(d,b);
   x.setAttribute("aria-label","Delete split");x.onclick=()=>{if(x.textContent=="✕")x.textContent="Delete split?";else col.doc(b.id).delete().then(()=>dropFile(b.id).catch(()=>{})).catch(()=>$("msg2").textContent="Couldn’t delete. Try again.")};
   d.append(x);return d}));
- if(!a.length)$("recs").append(el("div","No splits yet.","e"));
+ if(a.length){const t=el("div",null,"e sfall");t.append(el("b","All splits"),splitBox(a));$("recs").prepend(t)}
+ else $("recs").append(el("div","No splits yet.","e"));
 }
 const tab=n=>{for(const i of [1,2,3,4,5]){$("v"+i).hidden=i!=n;$("t"+i).setAttribute("aria-pressed",i==n)}if(n==5)paintMap(!mapView)};
 $("t5").onclick=()=>tab(5);
@@ -1057,20 +1097,20 @@ function mapChips(rows){
  box.scrollLeft=x;
 }
 function mapData(){
- const rows=mapAll.filter(r=>mapIn(r.d)).sort((a,b)=>b.d.localeCompare(a.d)),move=["Cash Withdrawal","Cash Deposit"],apart=[...move,"Savings & Investment","Paid for Others"];
+ const rows=mapAll.filter(r=>r.id!="cb"&&mapIn(r.d)).sort((a,b)=>b.d.localeCompare(a.d)),move=["Cash Withdrawal","Cash Deposit"],apart=[...move,"Savings & Investment","Paid for Others"];
  const add=a=>r2(a.reduce((s,x)=>s+x,0));
  const leaf=(pre,r,v)=>({id:pre+key(r),name:r.n||r.c,value:v,sub:money(v)+" · "+(r.virtual?"Set off":r.mode),row:r,red:!!r.due&&r.dir=="out"});
  // one node per category, holding its transactions
  const cats=(pre,list,amt,extra)=>C.concat([...new Set(list.map(r=>r.c).filter(c=>!C.includes(c)))]).map(c=>{const a=list.filter(r=>r.c==c);if(!a.length)return null;const v=add(a.map(amt));
   return{id:pre+c,name:icon(c)+" "+c,value:v,sub:money(v)+" · "+a.length,kids:a.map(r=>leaf(pre+c,r,amt(r))),...extra}}).filter(x=>x&&x.value>0).sort((a,b)=>b.value-a.value);
- const net=r=>r2(r.a-(r.less||0)),full=r=>r.a;
- const spend=rows.filter(r=>r.dir=="out"&&!apart.includes(r.c)),income=rows.filter(r=>r.dir=="in"&&!move.includes(r.c));
- const spent=add(spend.map(net)),got=add(income.map(full));
+ const net=r=>r2(r.a-(r.less||0)),full=r=>r.a,own=r=>r2(r.a-(r.back||0));
+ const spend=rows.filter(r=>r.dir=="out"&&!apart.includes(r.c)),income=rows.filter(r=>r.dir=="in"&&!move.includes(r.c)&&own(r)>0);
+ const spent=add(spend.map(net)),got=add(income.map(own));
  mapChips(rows);
  if(mapFocus)return focusData(rows,mapFocus);
  const hub={spent,got,title:mapLabel(false),totals:[["↑ Spent "+money(spent),"tout"],["↓ In "+money(got),"tin"]]};
  const moved=rows.filter(r=>apart.includes(r.c)&&!(r.dir=="in"&&move.includes(r.c)));
- return{...hub,left:cats("in:",income,full),right:cats("out:",spend,net).concat(cats("mv:",moved,full,{moved:true}))};
+ return{...hub,left:cats("in:",income,own),right:cats("out:",spend,net).concat(cats("mv:",moved,full,{moved:true}))};
 }
 function svg(tag,attrs,text){const e=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;return e}
 function cut(t,n){return[...t].length>n?[...t].slice(0,n-1).join("")+"…":t}
@@ -1087,11 +1127,11 @@ function paintMap(refit,keep){
    const item={n,depth,flow,kids,y:kids.length?(kids[0].y+kids[kids.length-1].y)/2:row++*(H+10)};placed.push(item);return item};
   const tops=list.map(n=>place(n,0,side<0?"in":"out"));if(!tops.length)continue;
   const mid=(tops[0].y+tops[tops.length-1].y)/2;
-  for(const it of placed){it.y-=mid;it.x=side*(HUB+28+W/2+it.depth*(W+GAP));at.set(it.n.id,it)}
+  for(const it of placed){it.y-=mid;it.x=side*(HUB+52+W/2+it.depth*(W+GAP));at.set(it.n.id,it)}
   const far=Math.max(1,...placed.map(it=>Math.abs(it.y))),big=Math.max(1,...tops.map(it=>it.n.value||0));
   // bow the rows into a soft arc around the centre
   for(const it of placed){it.side=side;it.x-=side*22*(it.y/far)**2}
-  const link=(it,parent)=>{it.parent=parent;it.path=svg("path",{class:it.flow,style:"stroke-opacity:.85;stroke-width:"+(parent?1.4:1.5+3.5*Math.sqrt(Math.max(0,it.n.value||0)/big))});lines.append(it.path)};
+  const link=(it,parent)=>{it.parent=parent;it.path=svg("path",{class:it.flow,style:"stroke-opacity:.85;stroke-width:"+(parent?1.4:1.5+3.5*Math.sqrt(Math.max(0,it.n.value||0)/big))});lines.append(it.path);it.glow=null;if(!parent){it.glow=svg("path",{class:"pulse "+it.flow+(side<0?" rev":""),pathLength:100,style:"animation-delay:-"+(lines.childNodes.length*.37)+"s"});lines.append(it.glow)}};
   for(const it of tops)link(it,null);
   for(const it of placed){
    for(const k of it.kids)link(k,it);
@@ -1117,6 +1157,8 @@ function paintMap(refit,keep){
  const after=at.get(keep);
  if(before&&after&&mapView)mapView.off[after.side].y-=after.y-before.y;
  if(refit||!mapView)fitMap();else moveMap();
+ const mine=splits().filter(b=>mapIn(b.d)),m=$("msplit");m.hidden=!mine.length;
+ m.replaceChildren(el("b","Splits"),splitBox(mine));
  drawInfo();
 }
 // the hub is pinned to the middle of the box; only the two sides slide
@@ -1124,7 +1166,7 @@ function mapSize(){const b=$("map");return{w:b.clientWidth,h:b.clientHeight-90}}
 function moveMap(){if(!mapFrame)mapFrame=requestAnimationFrame(stepMap)}
 function stepMap(time){
  mapFrame=0;const w=$("world"),{w:width,h}=mapSize();if(!w||!mapView||!width)return;
- const calm=matchMedia("(prefers-reduced-motion:reduce)").matches,dt=Math.min(2,(time-(mapLast||time-16))/16.7);mapLast=time;
+ const calm=matchMedia("(prefers-reduced-motion:reduce)").matches||mapTree.all.length>150,dt=Math.min(2,(time-(mapLast||time-16))/16.7);mapLast=time;
  if(mapView.goal){mapView.k+=(mapView.goal-mapView.k)*(calm?1:.12*dt);if(Math.abs(mapView.goal-mapView.k)<.004)mapView.goal=0}
  w.setAttribute("transform","translate("+width/2+" "+h/2+") scale("+mapView.k+")");
  let busy=!!mapView.goal,i=0;
@@ -1139,9 +1181,10 @@ function stepMap(time){
  }
  for(const it of mapTree.all){
   const s=it.side,q=it.parent,x2=it.sx-s*62,y2=it.sy;let x1,y1,c1x,c1y;
-  if(q){x1=q.sx+s*84;y1=q.sy;c1x=x1+(x2-x1)*.55;c1y=y1}
-  else{const a=Math.atan2(y2*.45,Math.abs(x2));x1=s*Math.cos(a)*63;y1=Math.sin(a)*63;c1x=x1+s*Math.cos(a)*34;c1y=y1+Math.sin(a)*34}
-  it.path.setAttribute("d","M"+x1+" "+y1+"C"+c1x+" "+c1y+" "+(x2-(x2-x1)*.55)+" "+y2+" "+x2+" "+y2);
+  if(q){x1=q.sx+s*84;y1=q.sy}
+  else{const t=Math.max(-1,Math.min(1,y2/190))*.95;x1=s*Math.cos(t)*67;y1=Math.sin(t)*67}
+  const dx=x2-x1,d="M"+x1+" "+y1+"C"+(x1+dx*.5)+" "+y1+" "+(x2-dx*.5)+" "+y2+" "+x2+" "+y2;
+  it.path.setAttribute("d",d);it.glow?.setAttribute("d",d);
  }
  if(!calm||busy)moveMap();
 }
@@ -1196,7 +1239,7 @@ function setupMap(){
  box.addEventListener("keydown",e=>{const id=e.target.dataset?.id;if(id&&(e.key=="Enter"||e.key==" ")){e.preventDefault();tapMap(id)}});
  $("mzin").onclick=()=>zoomMap(1.25);$("mzout").onclick=()=>zoomMap(.8);$("mfit").onclick=fitMap;
  const month=step=>{if(mapBy=="day"||mapBy=="week"){mapDay=dayAdd(mapDay,step*(mapBy=="week"?7:1));if(mapDay>today)mapDay=today;mapMonth=mapDay.slice(0,7);mapSel="";return paintMap(true)}const d=new Date(+mapMonth.slice(0,4),+mapMonth.slice(5)-1+step*(mapBy=="year"?12:1),1);mapMonth=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");if(mapMonth>today.slice(0,7))mapMonth=today.slice(0,7);mapSel="";paintMap(true)};
- for(const b of $("mby").children)b.onclick=()=>{mapBy=b.dataset.by;if(mapBy=="day"||mapBy=="week")pickDay();mapSel="";for(const x of $("mby").children)x.setAttribute("aria-pressed",x==b);$("mprev").setAttribute("aria-label","Previous "+mapBy);$("mnext").setAttribute("aria-label","Next "+mapBy);paintMap(true)};
+ $("mper").onchange=e=>{mapBy=e.target.value;if(mapBy=="day"||mapBy=="week")pickDay();mapSel="";$("mprev").setAttribute("aria-label","Previous "+mapBy);$("mnext").setAttribute("aria-label","Next "+mapBy);paintMap(true)};
  $("mprev").onclick=()=>month(-1);$("mnext").onclick=()=>month(1);
 }
 setupMap();
@@ -1359,5 +1402,38 @@ $("kc").value="Bills & Utilities";
 (()=>{const bar=document.querySelector(".tabs"),lens=document.createElement("i");lens.id="lens";lens.setAttribute("aria-hidden","true");bar.prepend(lens);
 const move=()=>{const b=bar.querySelector('[aria-pressed="true"]');if(!b||!b.offsetWidth)return;lens.style.width=b.offsetWidth+"px";lens.style.transform="translateX("+b.offsetLeft+"px)"};
 new MutationObserver(move).observe(bar,{subtree:true,attributes:true,attributeFilter:["aria-pressed"]});addEventListener("resize",move);document.fonts.ready.then(move);move()})();
+</script>
+<canvas id="bg" aria-hidden="true"></canvas>
+<script>
+// Drifting background that also leans with the phone.
+(()=>{const c=document.getElementById("bg"),x=c.getContext("2d");if(!x)return;
+const calm=matchMedia("(prefers-reduced-motion:reduce)");let W=0,H=0,tx=0,ty=0,px=0,py=0,base=null,frameId=0,listening=false;
+const clamp=v=>Math.max(-1,Math.min(1,v));
+const glow=[[.2,.25,"76,190,92"],[.85,.45,"122,180,255"],[.4,.85,"255,255,255"]];
+const stars=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),z:.25+Math.random()*.75}));
+const tab=document.getElementById("v5");
+function frame(t){frameId=0;if(tab.hidden)return;const still=calm.matches,s=still?0:t/1000;px+=((still?0:tx)-px)*.06;py+=((still?0:ty)-py)*.06;x.clearRect(0,0,W,H);
+ glow.forEach(([gx,gy,col],i)=>{const cx=gx*W+Math.sin(s*.23+i*2)*50+px*40,cy=gy*H+Math.cos(s*.19+i*2)*60+py*40,g=x.createRadialGradient(cx,cy,0,cx,cy,W*.6);g.addColorStop(0,"rgba("+col+",.13)");g.addColorStop(1,"rgba("+col+",0)");x.fillStyle=g;x.fillRect(0,0,W,H)});
+ for(const p of stars){const sx=((p.x*W+s*6*p.z+px*45*p.z)%W+W)%W,sy=((p.y*H-s*4*p.z+py*45*p.z)%H+H)%H;x.fillStyle="rgba(255,255,255,"+(.12+.35*p.z)+")";x.beginPath();x.arc(sx,sy,p.z*1.3,0,7);x.fill()}
+ if(!still)run()}
+function run(){if(!frameId)frameId=requestAnimationFrame(frame)}
+function size(){const r=Math.min(2,devicePixelRatio||1);W=c.clientWidth||innerWidth;H=c.clientHeight||innerHeight;c.width=W*r;c.height=H*r;x.setTransform(r,0,0,r,0,0);run()}
+addEventListener("resize",size);calm.addEventListener?.("change",run);
+function show(){document.documentElement.classList.toggle("onmap",!tab.hidden);if(!tab.hidden)size()}
+new MutationObserver(show).observe(tab,{attributes:true,attributeFilter:["hidden"]});show();
+const btn=document.getElementById("tilt"),D=window.DeviceOrientationEvent;
+function move(e){if(e.gamma==null||e.beta==null)return;btn.hidden=true;
+ if(!base||Math.abs(e.gamma-base.g)>60||Math.abs(e.beta-base.b)>60)base={g:e.gamma,b:e.beta};
+ base.g+=(e.gamma-base.g)*.005;base.b+=(e.beta-base.b)*.005;
+ tx=clamp((e.gamma-base.g)/25);ty=clamp((e.beta-base.b)/25)}
+function listen(){if(!listening){listening=true;addEventListener("deviceorientation",move)}}
+async function ask(){try{if(await D.requestPermission()!="granted"){btn.textContent="Motion access is off";return}localStorage.setItem("ryt-tilt","1");listen();btn.hidden=true}catch(e){btn.textContent="Turn on tilt motion"}}
+if(!D||calm.matches||!matchMedia("(pointer:coarse)").matches)return;
+if(!D.requestPermission)return listen();
+btn.hidden=false;btn.onclick=ask;
+// iOS wants a tap each time the app opens, so reuse the first tap once tilt has been chosen.
+let chosen=false;try{chosen=localStorage.getItem("ryt-tilt")=="1"}catch(e){}
+if(chosen){const first=()=>{if(tab.hidden)return;removeEventListener("click",first);ask()};addEventListener("click",first)}
+})();
 </script>
 </body></html>

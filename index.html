@@ -232,7 +232,7 @@ button[type=submit],#add,#add2,#add3,#mchips button[aria-pressed=true],.sw butto
 <div id="v1">
 <div class="c hero"><input type="month" id="mon" aria-label="Month"><div class="r"><div><small>Spent this month</small><br><b class="big" id="tot">–</b></div><div><small>Today</small><br><b id="today">–</b></div></div><small id="split"></small><small id="streak" style="display:block;margin-top:6px"></small><small id="soon" style="display:block;margin-top:6px"></small><button id="see">Loading entries…</button></div>
 <div class="c"><b>Quick transaction</b><div class="quick"><button type="button" id="qin" class="g"><span>↙</span>Income</button><button type="button" id="qout" class="rd"><span>↗</span>Expense</button><button type="button" id="qtr" class="bl"><span>⇄</span>Transfer</button></div>
-<form id="tf" hidden><select id="tw" aria-label="Transfer direction"><option value="w">Bank → Cash (ATM)</option><option value="d">Cash → Bank (deposit)</option></select><input id="ta" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="Amount ₹" aria-label="Transfer amount" required><button>Save transfer</button></form><small id="tmsg" role="status"></small></div>
+<form id="tf" hidden><select id="tw" aria-label="Transfer direction"><option value="w">Bank → Cash (ATM)</option><option value="d">Cash → Bank (deposit)</option></select><input id="ta" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="Amount ₹" aria-label="Transfer amount" required><input id="td" type="date" aria-label="Transfer date"><button>Save transfer</button></form><small id="tmsg" role="status"></small></div>
 <div class="c find"><input id="q" type="search" placeholder="Search entries" aria-label="Search all entries"><div class="r"><select id="fm" aria-label="Cash or bank"><option value="">Cash &amp; bank</option><option>Cash</option><option>Bank</option></select><select id="fd" aria-label="In or out"><option value="">In &amp; out</option><option value="out">Money out</option><option value="in">Money in</option></select></div><select id="fc" aria-label="Category filter"></select><div id="found"></div></div>
 <div class="c"><b>Pocket money budget</b><div id="bud" style="margin-top:6px"></div><div class="r"><input id="bamt" type="number" inputmode="decimal" min="0" placeholder="Monthly budget ₹" aria-label="Monthly budget"><button type="button" id="bsave" style="width:auto">Save</button></div></div>
 <div class="c"><b>Balances</b><div class="bal" id="bal2"></div><details><summary>Set opening balances</summary><small>Start tracking from</small><input id="of" type="date" aria-label="Start date"><small>Cash on that day</small><input id="oc" type="number" inputmode="decimal" step="0.01" placeholder="Cash ₹" aria-label="Opening cash"><small>Bank on that day</small><input id="ob" type="number" inputmode="decimal" step="0.01" placeholder="Bank ₹" aria-label="Opening bank"><button id="sv" disabled>Save</button><small id="msg4"></small></details></div>
@@ -323,7 +323,7 @@ function draw(){
  drawFriends();
  drawBudget(all);
  drawStreak(all);
- drawMap(all);
+ drawMap(all.concat(cashBack().map(([d,n,a],i)=>({id:"cb",i,d,a,n:"From "+n+" · share",c:"Money Received",mode:"Cash",dir:"in"}))));
  const m=all.filter(r=>r.d.startsWith($("mon").value)).sort((a,b)=>b.d.localeCompare(a.d));
  const spend=m.filter(r=>r.dir=="out"&&r.c!="Savings & Investment"&&r.c!="Cash Withdrawal"&&r.c!="Cash Deposit"&&r.c!="Paid for Others");
  const sum=a=>a.reduce((s,r)=>s+r.a-(r.less||0),0);
@@ -334,7 +334,7 @@ function draw(){
   const s=el("select");s.setAttribute("aria-label","Category");C.forEach(c=>s.add(new Option(c)));s.add(newOption());s.value=r.c;
   s.onchange=()=>{if(s.value=="+")return;let p;if(r.i==null)p=col.doc(r.id).update({c:s.value});else{const list=docs.find(x=>x.id==r.id).data.rows.map(x=>({...x}));list[r.i].c=s.value;p=col.doc(r.id).update({rows:list})}p.catch(fail)};
   const edit=el("div",null,"r");edit.append(s);
-  if(r.i==null){const x=el("button","✕","x");x.setAttribute("aria-label","Delete");x.onclick=()=>{if(x.textContent=="✕")x.textContent="Delete?";else col.doc(r.id).delete().catch(fail)};edit.append(x)}
+  if(r.i==null){const x=el("button","✕","x");x.setAttribute("aria-label","Delete");x.onclick=()=>remove(x,r);edit.append(x)}
   let body=r.virtual?[el("small","Cancelled out against money owed to you. No cash or bank money moved.")]:[edit,pickNew(s,()=>s.onchange())];
   if(r.n)body.push(el("small",r.n));
   if(r.split)body.push(pair("Your share",money(r2(r.a-r.less))),pair("Others’ share",money(r2(r.less))));
@@ -444,14 +444,18 @@ function drawBal(all){
  $("bal2").replaceChildren(...cells.map((t,i)=>el(i<3||i>11?"b":"span",t)));
 }
 $("sv").onclick=async()=>{try{if(!$("of").value)return $("msg4").textContent="Choose a start date.";await col.doc("opening").set({k:2,cash:+$("oc").value,bank:+$("ob").value,from:$("of").value});$("msg4").textContent="Saved"}catch(_){$("msg4").textContent="Couldn’t save. Try again."}};
+function remove(x,r){
+ if(x.textContent=="✕"){x.textContent=splits().some(b=>b.ref==key(r))?"Delete? Split stays":"Delete?";setTimeout(()=>x.textContent="✕",4000)}
+ else col.doc(r.id).delete().catch(fail)}
 function drawAllCash(all){
  const a=[];
- for(const r of all){if(r.mode=="Cash")a.push([r.d,r.n||r.c,r.dir=="in"?r.a:-r.a]);else if(r.c=="Cash Withdrawal"&&r.dir=="out")a.push([r.d,"Bank withdrawal",r.a])}
+ for(const r of all){if(r.mode=="Cash")a.push([r.d,r.n||r.c,r.dir=="in"?r.a:-r.a,r]);else if(r.c=="Cash Withdrawal"&&r.dir=="out")a.push([r.d,"Bank withdrawal",r.a,r])}
  for(const [d,n,v] of cashBack())a.push([d,"Share from "+n,v]);
- const o0=opening();a.splice(0,a.length,...a.filter(x=>x[0]>=o0.from).sort((x,y)=>y[0].localeCompare(x[0])));
- const open=o0.cash,i=a.reduce((s,x)=>s+Math.max(x[2],0),0),o=a.reduce((s,x)=>s-Math.min(x[2],0),0);
+ const o0=opening();a.sort((x,y)=>y[0].localeCompare(x[0]));const counted=a.filter(x=>x[0]>=o0.from);
+ const open=o0.cash,i=counted.reduce((s,x)=>s+Math.max(x[2],0),0),o=counted.reduce((s,x)=>s-Math.min(x[2],0),0);
  $("hand").textContent=money(Math.round((open+i-o)*100)/100);$("flow").textContent="In "+money(i)+" · Out "+money(o);
- $("clist").replaceChildren(...a.map(([d,n,v])=>{const e=el("div",null,"r e");e.append(el("span",d.slice(8)+"/"+d.slice(5,7)+" · "+n),el("b",(v>0?"+":"−")+money(Math.abs(v))));return e}));
+ $("clist").replaceChildren(...a.map(([d,n,v,r])=>{const e=el("div",null,"r e"),t=el("span",d.slice(8)+"/"+d.slice(5,7)+" · "+n+(d<o0.from?" · before start date, not counted":""));t.style.cssText="flex:1;min-width:0";e.append(t,el("b",(v>0?"+":"−")+money(Math.abs(v))));
+  if(r&&r.i==null){const x=el("button","✕","x");x.type="button";x.setAttribute("aria-label","Delete "+n);x.onclick=()=>remove(x,r);e.append(x)}return e}));
  if(!a.length)$("clist").append(el("div","No cash transactions yet.","e"));
 }
 const sub=n=>{$("ac").hidden=n!=1;$("fo").hidden=n!=2;$("s1").setAttribute("aria-pressed",n==1);$("s2").setAttribute("aria-pressed",n==2)};
@@ -459,8 +463,11 @@ $("s1").onclick=()=>sub(1);$("s2").onclick=()=>sub(2);sub(1);
 C.forEach(c=>$("hc").add(new Option(c)));$("ht").value=today;
 $("hd").onchange=()=>$("hc").value=$("hd").value=="in"?"Money Received":"Uncategorised";$("hc").value="Uncategorised";
 $("h").onsubmit=async e=>{e.preventDefault();if($("hc").value=="+")return $("msg5").textContent="Add the new category first, or pick another.";$("add3").disabled=true;
- try{await col.doc("e"+Date.now()).set({d:$("ht").value,a:+$("ha").value,n:$("hn").value.trim(),c:$("hc").value,mode:"Cash",dir:$("hd").value});$("ha").value=$("hn").value="";$("msg5").textContent="Saved"}catch(_){$("msg5").textContent="Couldn’t save. Try again."}
+ try{await col.doc("e"+Date.now()).set({d:$("ht").value,a:+$("ha").value,n:$("hn").value.trim(),c:$("hc").value,mode:"Cash",dir:$("hd").value});$("ha").value=$("hn").value="";const day=$("ht").value,from=opening().from;mapMonth=day.slice(0,7);$("mon").value=mapMonth;draw();
+  $("msg5").textContent=day<from?"Saved. It is dated before your start date ("+from+"), so balances don’t count it.":"Saved"}catch(_){$("msg5").textContent="Couldn’t save. Try again."}
  $("add3").disabled=false};
+const when=()=>{const i=el("input");i.type="date";i.value=i.max=today;i.setAttribute("aria-label","Date the money moved");return i};
+const picked=i=>i.value&&i.value<=today?i.value:today;
 const HOW=["Pending","Cash","Online"],r2=n=>Math.round(n*100)/100;
 const ME=/^(me|my ?self|self|mine|my share|i)$/i;
 const key=r=>r.id+":"+(r.i??"");
@@ -518,19 +525,19 @@ function drawCash(all){
    if(y.off)d.append(el("small","↳ cancelled out against what you owed "+money(y.off)));
    if(y.how!="Pending"&&need>0)row("↳ marked received, "+y.how+" "+money(need)+" (not linked)","Mark "+y.n+" as not received",()=>save(s=>s[i].how="Pending"));
    if(need<=0)return;
-   const sel=el("select");sel.setAttribute("aria-label","Link a payment from "+y.n);
+   const on=when(),sel=el("select");sel.setAttribute("aria-label","Link a payment from "+y.n);
    sel.add(new Option("Link a received payment…",""));
    const free=r=>r2(r.a-(used.get(key(r))||0)),have=new Set(linksOf(y,ins).map(l=>l.ref)),name=y.n.toLowerCase();
    const score=r=>((r.n||"").toLowerCase().includes(name)?2:0)+(Math.abs(free(r)-need)<.001?1:0);
    [...ins.values()].filter(r=>r.d>=b.d&&free(r)>0&&!have.has(key(r))).sort((p,q)=>score(q)-score(p)||q.d.localeCompare(p.d))
     .forEach(r=>sel.add(new Option(day(r.d)+" · "+(r.n||r.c)+" · "+r.mode+" "+money(free(r)),key(r))));
-   sel.add(new Option("+ Got it in cash today (new entry)","+Cash"));sel.add(new Option("+ Got it in bank today (new entry)","+Bank"));
+   sel.add(new Option("+ Got it in cash (new entry)","+Cash"));sel.add(new Option("+ Got it in bank (new entry)","+Bank"));
    const skip=el("button","Forgo "+money(need));skip.type="button";skip.onclick=()=>{if(!skip.dataset.sure){skip.dataset.sure=1;skip.textContent="Tap again to forgo "+money(need);setTimeout(()=>{delete skip.dataset.sure;skip.textContent="Forgo "+money(need)},4000);return}save(s=>{s[i].waived=r2((s[i].waived||0)+need);s[i].waivedOn=today})};
    sel.onchange=async()=>{let ref=sel.value,amt=need;if(!ref)return;sel.disabled=true;
-    try{if(ref[0]=="+"){const id="e"+Date.now();await col.doc(id).set({d:today,a:need,n:("From "+y.n+" · "+b.who).slice(0,80),c:"Money Received",mode:ref.slice(1),dir:"in"});ref=id+":"}
+    try{if(ref[0]=="+"){const id="e"+Date.now();await col.doc(id).set({d:picked(on),a:need,n:("From "+y.n+" · "+b.who).slice(0,80),c:"Money Received",mode:ref.slice(1),dir:"in"});ref=id+":"}
      else amt=Math.min(need,free(ins.get(ref)));
      save(s=>{s[i].how="Pending";s[i].links.push({ref,amt:r2(amt)})})}catch(_){fail2()}};
-   d.append(sel);if(left>0)d.append(skip)});
+   d.append(el("small","Date for a new entry"),on,sel);if(left>0)d.append(skip)});
   billBox(d,b);
   x.setAttribute("aria-label","Delete split");x.onclick=()=>{if(x.textContent=="✕")x.textContent="Delete split?";else col.doc(b.id).delete().then(()=>dropFile(b.id).catch(()=>{})).catch(()=>$("msg2").textContent="Couldn’t delete. Try again.")};
   d.append(x);return d}));
@@ -594,9 +601,13 @@ function quickEntry(dir){$("tf").hidden=true;$("dir").value=dir;$("cat").value=d
 $("qin").onclick=()=>quickEntry("in");$("qout").onclick=()=>quickEntry("out");
 $("qtr").onclick=()=>{$("tf").hidden=!$("tf").hidden;$("tmsg").textContent="";if(!$("tf").hidden)$("ta").focus()};
 $("tf").onsubmit=async e=>{e.preventDefault();const w=$("tw").value=="w",a=+$("ta").value;
- try{await col.doc("e"+Date.now()).set({d:today,a,n:w?"Cash withdrawal":"Cash deposit",c:w?"Cash Withdrawal":"Cash Deposit",mode:w?"Bank":"Cash",dir:"out"});$("ta").value="";$("tf").hidden=true;$("tmsg").textContent="Transferred "+money(a)}catch(_){$("tmsg").textContent="Couldn’t save. Try again."}};
+ try{await col.doc("e"+Date.now()).set({d:picked($("td")),a,n:w?"Cash withdrawal":"Cash deposit",c:w?"Cash Withdrawal":"Cash Deposit",mode:w?"Bank":"Cash",dir:"out"});$("ta").value="";$("tf").hidden=true;$("tmsg").textContent="Transferred "+money(a)}catch(_){$("tmsg").textContent="Couldn’t save. Try again."}};
 for(const [id,k] of [["cprev",-1],["cnext",1]])$(id).onclick=()=>{calMonth=shiftMonth(calMonth||today.slice(0,7),k);calDay="";draw()};
-$("kd").value=today;
+$("kd").value=today;$("td").value=$("td").max=today;$("date").max=$("ht").max=today;
+document.addEventListener("visibilitychange",()=>{if(document.hidden)return;
+ const n=new Date();if(new Date(n-n.getTimezoneOffset()*6e4).toISOString().slice(0,10)==today)return;
+ const typing=[...document.querySelectorAll("input[type=number],input[type=text],input:not([type]),textarea")].some(i=>i.value&&!["bamt","oc","ob","cov","rc","rb"].includes(i.id)&&!i.closest("#mycats"));
+ if(!typing&&!$("srev").children.length)location.reload()});
 $("kf").onsubmit=async e=>{e.preventDefault();const say=t=>$("kmsg").textContent=t;if($("kc").value=="+")return say("Add the new category first, or pick another.");
  try{await col.doc("k"+Date.now()).set({k:7,d:$("kd").value,n:$("kn").value.trim(),amt:r2(+$("ka").value),c:$("kc").value,repeat:$("kr").value=="m",paid:{}});calMonth=$("kd").value.slice(0,7);$("kn").value=$("ka").value="";say("Saved");draw()}catch(_){say("Couldn’t save. Try again.")}};
 recall("note","cat","hint");recall("hn","hc","hhint");
@@ -699,13 +710,13 @@ function drawFriends(){
   for(const b of my){const due=oweOf(b,outs),box=el("div");box.style.marginTop="10px";
    box.append(pair(dm(b.d)+" · "+(b.note||b.c),money(b.amt)));
    const note=[];if(offsOf(b).length)note.push("cancelled out "+money(sumAmt(offsOf(b))));if(paidOf(b,outs))note.push("paid "+money(paidOf(b,outs)));if(note.length)box.append(el("small",note.join(" · ")));
-   if(due>0){const sel=el("select");sel.setAttribute("aria-label","Pay back "+name);sel.add(new Option("Pay back "+money(due)+"…",""));
-    sel.add(new Option("Paid in cash today (new entry)","+Cash"));sel.add(new Option("Paid from bank today (new entry)","+Bank"));
+   if(due>0){const on=when(),sel=el("select");sel.setAttribute("aria-label","Pay back "+name);sel.add(new Option("Pay back "+money(due)+"…",""));
+    sel.add(new Option("Paid in cash (new entry)","+Cash"));sel.add(new Option("Paid from bank (new entry)","+Bank"));
     [...outs.values()].filter(r=>r.d>=b.d&&r2(r.a-(used.get(key(r))||0))>=due&&!r.split).sort((x,y)=>y.d.localeCompare(x.d)).forEach(r=>sel.add(new Option("Link "+dm(r.d)+" · "+(r.n||r.c)+" "+money(r.a),key(r))));
     sel.onchange=async()=>{let ref=sel.value;if(!ref)return;sel.disabled=true;
-     try{if(ref[0]=="+"){const id="e"+Date.now();await col.doc(id).set({d:today,a:due,n:("To "+b.n+(b.note?" · "+b.note:"")).slice(0,80),c:b.c,mode:ref.slice(1),dir:"out"});ref=id+":"}
+     try{if(ref[0]=="+"){const id="e"+Date.now();await col.doc(id).set({d:picked(on),a:due,n:("To "+b.n+(b.note?" · "+b.note:"")).slice(0,80),c:b.c,mode:ref.slice(1),dir:"out"});ref=id+":"}
        else{const r=outs.get(ref);if(r.i==null)await col.doc(r.id).update({c:b.c})}
-       await col.doc(b.id).update({pays:[...(b.pays||[]),{ref,amt:due}]})}catch(_){say()}};box.append(sel)}
+       await col.doc(b.id).update({pays:[...(b.pays||[]),{ref,amt:due}]})}catch(_){say()}};box.append(el("small","Date for a new entry"),on,sel)}
    const x=el("button","✕","x");x.type="button";x.setAttribute("aria-label","Delete what you owe "+name);x.onclick=()=>{if(x.textContent=="✕")x.textContent="Delete?";else col.doc(b.id).delete().catch(say)};box.append(x);body.push(box)}
   const node=fold("f"+k,name,null,netText(owed-owe),body,"drop");if(owed>0)node.classList.add("owing");return node});
  $("friends").replaceChildren(...rows);
@@ -814,14 +825,14 @@ function billRow(x){
  const b=x.b,box=el("div",null,"e"),outs=outgoing(),say=()=>$("kmsg").textContent="Couldn’t save. Try again.";
  box.append(pair("◇ "+b.n,money(b.amt)),el("small",(x.paid?"Paid · ":x.d<today?"Overdue · ":x.d==today?"Due today · ":"Due ")+dm(x.d)+(b.repeat?" · every month":"")));
  if(x.paid)return box;
- const sel=el("select");sel.setAttribute("aria-label","Pay "+b.n);sel.add(new Option("Mark as paid…",""));
- sel.add(new Option("Paid in cash today","+Cash"));sel.add(new Option("Paid from bank today","+Bank"));
+ const on=when(),sel=el("select");sel.setAttribute("aria-label","Pay "+b.n);sel.add(new Option("Mark as paid…",""));
+ sel.add(new Option("Paid in cash","+Cash"));sel.add(new Option("Paid from bank","+Bank"));
  const taken=new Set(bills().flatMap(q=>Object.values(q.paid||{})));
  [...outs.values()].filter(r=>Math.abs(r.a-b.amt)<.01&&!taken.has(key(r))).sort((p,q)=>q.d.localeCompare(p.d)).slice(0,10).forEach(r=>sel.add(new Option("Already recorded: "+dm(r.d)+" · "+(r.n||r.c),key(r))));
  sel.onchange=async()=>{let ref=sel.value;if(!ref)return;sel.disabled=true;
-  try{if(ref[0]=="+"){const id="e"+Date.now();await col.doc(id).set({d:today,a:b.amt,n:b.n,c:b.c,mode:ref.slice(1),dir:"out"});ref=id+":"}
+  try{if(ref[0]=="+"){const id="e"+Date.now();await col.doc(id).set({d:picked(on),a:b.amt,n:b.n,c:b.c,mode:ref.slice(1),dir:"out"});ref=id+":"}
    await col.doc(b.id).update({paid:{...b.paid,[x.m]:ref}})}catch(_){say()}};
- box.append(sel);return box;
+ box.append(el("small","Date paid"),on,sel);return box;
 }
 function drawCalendar(all,row){
  calMonth||=today.slice(0,7);const m=calMonth,outs=outgoing(),days=lastDay(m),list=all.filter(r=>r.d.startsWith(m));

@@ -225,6 +225,23 @@ button[type=submit],#add,#add2,#add3,#mchips button[aria-pressed=true],.sw butto
 /* long amounts wrap onto a new line instead of overlapping */
 .hero .r,.ctot.r,#ctot{flex-wrap:wrap}.hero .r>*,#ctot>*{min-width:max-content}.hero .big{font-size:clamp(26px,8.5vw,36px)}#cashbal .r>:last-child{white-space:nowrap}
 #all{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))!important}#all>*{min-width:0;overflow-wrap:anywhere}
+/* map: same flat dark cards as the rest of the app */
+#v5 #mapbox{background:#0a0a0a;border:1px solid #222;box-shadow:none}
+#v5 .mapbar button,#v5 #mchips button,#v5 #mby button,#v5 .mapzoom button{background:#141414;border:1px solid #262626;box-shadow:none;color:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}
+#v5 #mby button[aria-pressed=true],#v5 #mchips button[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}
+#v5 #mhint{background:none;border:0;box-shadow:none;color:#9b9b9f;font:400 11px 'Plus Jakarta Sans',system-ui,sans-serif;-webkit-backdrop-filter:none;backdrop-filter:none}
+#v5 #map .node{--c:#fff}#v5 #map .node.in{--c:#4cbe5c}#v5 #map .node.moved{--c:#7ab4ff}#v5 #map .node.due,#v5 #map .node.red{--c:#ff5a4f}
+#v5 #map .node>rect{fill:#161618;stroke:#2a2a2e;stroke-width:1;stroke-dasharray:none}
+#v5 #map .node>.dot{fill:var(--c)}
+#v5 #map .node.sel>rect,#v5 #map .node:focus-visible>rect{stroke:var(--c);stroke-width:2}
+#v5 #map .node>text{fill:#fff;text-anchor:start;font-weight:600}#v5 #map .node>text.sub{fill:#9b9b9f;font-weight:400;opacity:1}
+#v5 #map path.in{stroke:#4cbe5c}#v5 #map path.out{stroke:#6b6b72}#v5 #map path.moved{stroke:#7ab4ff;stroke-dasharray:3 4}#v5 #map path.due{stroke:#ff5a4f}
+#v5 #map .toggle circle{fill:#0a0a0a;stroke:#3a3a40}
+#v5 #map .hub circle{fill:#141416;stroke:#2a2a2e;stroke-width:1;filter:none}
+#v5 #map .hub circle.ring{fill:none;stroke-width:4;stroke-linecap:round}#v5 #map .hub circle.ri{stroke:#4cbe5c}#v5 #map .hub circle.ro{stroke:#fff}
+#v5 #map .hub text{fill:#fff;font-size:10px}#v5 #map .hub text.title{font:800 15px 'Plus Jakarta Sans',system-ui,sans-serif}#v5 #map .hub text.tin{fill:#4cbe5c}#v5 #map .hub text.tout{fill:#fff}
+.legend .in{color:#4cbe5c}.legend .moved{color:#7ab4ff}.legend .out{color:#fff}
+#v5 #mby button{min-width:0;padding:9px 0;font-size:14px}
 </style></head><body>
 <div id="viewer" hidden><button type="button" id="vclose">Close</button><div id="vbody"></div></div>
 <div class="tabs"><button id="t1" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h15a3 3 0 013 3v7a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h11M16 13.5h.01"/></svg>Expenses</button><button id="t2" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg>Cash</button><button id="t5" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><circle cx="4" cy="6" r="2"/><circle cx="4" cy="18" r="2"/><circle cx="20" cy="6" r="2"/><circle cx="20" cy="18" r="2"/><path d="M5.6 7.200L9.6 10M5.6 16.8L9.600 14M18.4 7.2L14.400 10M18.4 16.800L14.4 14"/></svg>Map</button><button id="t3" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 109 9h-9zM16 3.5A9 9 0 0120.500 8H16z"/></svg>Summary</button><button id="t4" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2zM3 10h18M8 3v4M16 3v4"/></svg>Archive</button></div>
@@ -242,7 +259,7 @@ button[type=submit],#add,#add2,#add3,#mchips button[aria-pressed=true],.sw butto
 <div class="r"><select id="mode" aria-label="Mode"><option>Cash</option><option>Bank</option></select><select id="dir" aria-label="Direction"><option value="out">Money out</option><option value="in">Money in</option></select></div>
 <button id="add" disabled>Add entry</button><small id="msg">Loading…</small></form>
 <div class="c"><b>Upload bank statement</b><br><small>PDF, Excel or CSV. It is read on this device, and you check it before saving.</small>
-<input type="file" id="sf" accept=".pdf,.csv,.xls,.xlsx" aria-label="Bank statement file"><input type="password" id="spw" placeholder="PDF password, if any" autocomplete="off"><button type="button" id="sread">Read statement</button><small id="smsg" role="status"></small><div id="srev"></div></div>
+<input type="file" id="sf" accept=".pdf,.csv,.xls,.xlsx" aria-label="Bank statement file"><input type="password" id="spw" placeholder="PDF password, if any" autocomplete="off"><button type="button" id="sread">Read statement</button><small id="smsg" role="status"></small><div id="srev"></div><details><summary>Upload history</summary><div id="ups"></div></details></div>
 <details class="c fold"><summary>My categories</summary><div id="mycats"></div></details>
 <div class="c"><b>Paste from Notes</b><br><small>Example: auto 60</small><textarea id="paste" rows="4" aria-label="Lines from Notes"></textarea><button id="imp" disabled>Add all lines</button><small id="msg3"></small></div>
 <details class="c fold"><summary>By category</summary><div id="cats"></div></details><details class="c fold"><summary>Entries</summary><div id="list"></div></details>
@@ -270,7 +287,7 @@ button[type=submit],#add,#add2,#add3,#mchips button[aria-pressed=true],.sw butto
 <div id="v3" hidden><div class="c hero"><b>Where your money went</b><div id="donut"><span id="mid">…</span></div><div id="ins">Waiting for your entries…</div></div><details class="c fold"><summary>Reconcile cash &amp; bank</summary><small>Count your cash, check your bank app and enter both.</small><input id="rc" type="number" inputmode="decimal" step="0.01" placeholder="Actual cash in hand ₹" aria-label="Actual cash in hand"><input id="rb" type="number" inputmode="decimal" step="0.01" placeholder="Actual bank balance ₹" aria-label="Actual bank balance"><div id="rec"></div><button type="button" id="radj" hidden></button><small id="rmsg" role="status"></small></details>
 <div class="c"><b>Overall</b><div id="all"></div></div><details class="c fold"><summary>Month by month</summary><div id="months"></div></details><details class="c fold"><summary>Categories</summary><div id="allcats"></div></details><details class="c fold"><summary>Forgone dues</summary><div id="forgone"></div></details><details class="c fold"><summary>Splits by person</summary><div id="people"></div></details></div>
 <div id="v5" hidden>
-<div id="mby" role="group" aria-label="Map period"><button type="button" data-by="month" aria-pressed="true">Month</button><button type="button" data-by="year" aria-pressed="false">Year</button></div>
+<div id="mby" role="group" aria-label="Map period"><button type="button" data-by="day" aria-pressed="false">Day</button><button type="button" data-by="week" aria-pressed="false">Week</button><button type="button" data-by="month" aria-pressed="true">Month</button><button type="button" data-by="year" aria-pressed="false">Year</button></div>
 <div class="mapbar"><button type="button" id="mprev" aria-label="Previous month">‹</button><b id="mname"></b><button type="button" id="mnext" aria-label="Next month">›</button></div>
 <div id="mchips" role="group" aria-label="Branches"></div>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
@@ -323,6 +340,7 @@ function draw(){
  drawBal(all);
  drawAllCash(all);
  drawFriends();
+ drawUploads();
  drawBudget(all);
  drawStreak(all);
  drawMap(all.concat(cashBack().map(([d,n,a],i)=>({id:"cb",i,d,a,n:"From "+n+" · share",c:"Money Received",mode:"Cash",dir:"in"}))));
@@ -359,6 +377,11 @@ function draw(){
  drawSearch(all,row);
  drawArchive(all,row);
  drawCalendar(all,row);
+}
+function drawUploads(){
+ const a=store.imports?.list||[],day=d=>dm(d)+"/"+d.slice(2,4);
+ $("ups").replaceChildren(...a.map(x=>{const d=el("div",null,"e");d.append(el("div",x.file),el("small",x.count+" added on "+day(x.on)+" · "+day(x.from)+" to "+day(x.to)));return d}));
+ if(!a.length)$("ups").append(el("small","Statements you add from now on appear here."));
 }
 function drawForgone(ins){
  const all=splits().flatMap(b=>b.shares.map(y=>({b,y,v:waivedOf(y,ins)}))).filter(x=>x.v>0).sort((a,b)=>(b.y.waivedOn||b.b.d).localeCompare(a.y.waivedOn||a.b.d));
@@ -456,7 +479,7 @@ function sameParty(r,c){const p=party(r.n);if(!p||kept(c))return[];
  return stored().filter(x=>!(x.id==r.id&&x.i==(r.i??null))&&x.row.dir==r.dir&&x.row.c!=c&&!kept(x.row.c)&&party(x.row.n)==p)}
 function setCategory(r,c){
  const before=JSON.stringify(store),others=sameParty(r,c),mine=x=>x.id==r.id&&x.i==(r.i??null);
- const one=()=>{const x=stored().find(mine);if(x)x.row.c=c};
+ const one=()=>{const x=stored().find(mine);if(!x)return;x.row.c=c;if(x.row.bk=="in")Object.assign(x.row,c=="Cash Deposit"?{mode:"Cash",dir:"out"}:{mode:"Bank",dir:"in"})};
  one();others.forEach(o=>{const x=stored().find(y=>y.id==o.id&&y.i==o.i);x.row.c=c});
  const p=party(r.n);
  if(p&&!kept(c)){const m=meta();m.rules={...m.rules,[(r.dir=="in"?"in:":"")+p]:c};store.cats=m}
@@ -670,9 +693,13 @@ col={
  doc:(id)=>({
   set:async(data)=>{store[id]={...data};persist()},
   update:async(data)=>{if(!store[id])throw Error("Entry not found");store[id]={...store[id],...data};persist()},
-  delete:async()=>{delete store[id];persist()}
+  delete:async()=>{const v=store[id];if(v&&!v.k&&v.d&&(v.bk||v.mode=="Bank"))store.gone={k:9,list:[...(store.gone?.list||[]),v.d+(v.bk||v.dir)+v.a]};delete store[id];persist()}
  })
 };
+for(const v of Object.values(store)){if(v.n&&!v.bk&&v.mode=="Cash"&&v.c=="Cash Deposit"&&/CDM\d|S5NL\d|^(csh|cash) ?dep/i.test(v.n))v.bk="in";
+ if(v.mode!="Bank"||!v.n)continue;
+ if(v.dir=="in"&&/CDM\d|S5NL\d|^(csh|cash) ?dep/i.test(v.n))Object.assign(v,{c:"Cash Deposit",mode:"Cash",dir:"out",bk:"in"});
+ else if(v.c=="Cash Withdrawal"&&/\bpos\b/i.test(v.n))v.c="Uncategorised"}
 try{col.onSnapshot(show);}
 catch(x){status("Couldn’t load saved entries: "+why(x))}
 $("backup").onclick=async()=>{
@@ -996,7 +1023,19 @@ async function billText(file){
 }
 // ---------- money map ----------
 
-var mapBy="month";
+var mapBy="month",mapDay="";
+function dayAdd(d,n){return new Date(Date.parse(d)+n*864e5).toISOString().slice(0,10)}
+function weekStart(d){return dayAdd(d,-((new Date(d).getUTCDay()+6)%7))}
+function short(d){return new Date(d+"T00:00").toLocaleDateString("en-IN",{day:"numeric",month:"short"})}
+function mapIn(d){return mapBy=="day"?d==mapDay:mapBy=="week"?weekStart(d)==weekStart(mapDay):d.startsWith(mapKey(mapMonth))}
+function mapLabel(full){
+ if(mapBy=="day")return short(mapDay)+(full?" "+mapDay.slice(0,4):"");
+ if(mapBy=="week"){const a=weekStart(mapDay),b=dayAdd(a,6);return short(a)+" – "+short(b)+(full?" "+b.slice(0,4):"")}
+ return mapBy=="year"?mapMonth.slice(0,4):new Date(mapMonth+"-01T00:00").toLocaleDateString("en-IN",full?{month:"long",year:"numeric"}:{month:"long"});
+}
+function mapAtEnd(){return mapBy=="day"?mapDay>=today:mapBy=="week"?weekStart(mapDay)>=weekStart(today):mapKey(mapMonth)>=mapKey(today.slice(0,7))}
+// opening Day or Week lands on the latest entry of the month you were viewing
+function pickDay(){if(mapDay.startsWith(mapMonth))return;mapDay=mapAll.map(r=>r.d).filter(d=>d.startsWith(mapMonth)&&d<=today).sort().pop()||(today.startsWith(mapMonth)?today:mapMonth+"-01")}
 function mapKey(m){return mapBy=="year"?m.slice(0,4):m}
 function drawMap(all){mapAll=all;mapMonth=mapMonth||today.slice(0,7);try{paintMap(false)}catch(e){console.error(e);$("mhelp").textContent="The map couldn’t be drawn. Your entries are safe."}}
 function focusData(rows,cat){
@@ -1018,7 +1057,7 @@ function mapChips(rows){
  box.scrollLeft=x;
 }
 function mapData(){
- const rows=mapAll.filter(r=>r.d.startsWith(mapKey(mapMonth))).sort((a,b)=>b.d.localeCompare(a.d)),move=["Cash Withdrawal","Cash Deposit"],apart=[...move,"Savings & Investment","Paid for Others"];
+ const rows=mapAll.filter(r=>mapIn(r.d)).sort((a,b)=>b.d.localeCompare(a.d)),move=["Cash Withdrawal","Cash Deposit"],apart=[...move,"Savings & Investment","Paid for Others"];
  const add=a=>r2(a.reduce((s,x)=>s+x,0));
  const leaf=(pre,r,v)=>({id:pre+key(r),name:r.n||r.c,value:v,sub:money(v)+" · "+(r.virtual?"Set off":r.mode),row:r,red:!!r.due&&r.dir=="out"});
  // one node per category, holding its transactions
@@ -1029,7 +1068,7 @@ function mapData(){
  const spent=add(spend.map(net)),got=add(income.map(full));
  mapChips(rows);
  if(mapFocus)return focusData(rows,mapFocus);
- const hub={spent,got,title:mapBy=="year"?mapMonth.slice(0,4):new Date(mapMonth+"-01T00:00").toLocaleDateString("en-IN",{month:"long"}),totals:[["↑ Spent "+money(spent),"tout"],["↓ In "+money(got),"tin"]]};
+ const hub={spent,got,title:mapLabel(false),totals:[["↑ Spent "+money(spent),"tout"],["↓ In "+money(got),"tin"]]};
  const moved=rows.filter(r=>apart.includes(r.c)&&!(r.dir=="in"&&move.includes(r.c)));
  return{...hub,left:cats("in:",income,full),right:cats("out:",spend,net).concat(cats("mv:",moved,full,{moved:true}))};
 }
@@ -1058,19 +1097,22 @@ function paintMap(refit,keep){
    for(const k of it.kids)link(k,it);
    all.push(it);
    const n=it.n,open=mapOpen.has(n.id),g=svg("g",{class:"node "+it.flow+(n.kids?"":" leaf")+(n.red?" red":"")+(mapSel==n.id?" sel":"")+(seen.size&&!seen.has(n.id)?" fresh":""),tabindex:0,role:"button","data-id":n.id,"aria-label":n.name+", "+n.sub});
-   g.append(svg("rect",{x:-W/2,y:-H/2,width:W,height:H,rx:H/2}),svg("text",{y:-3},cut(n.name,16)),svg("text",{y:12,class:"sub"},cut(n.sub,20)));
+   g.append(svg("rect",{x:-W/2,y:-H/2,width:W,height:H,rx:14}),svg("circle",{class:"dot",cx:-W/2+11,cy:-7,r:3.5}),svg("text",{x:-W/2+20,y:-3},cut(n.name,15)),svg("text",{x:-W/2+20,y:12,class:"sub"},cut(n.sub,18)));
    if(n.kids){g.setAttribute("aria-expanded",open);const t=svg("g",{class:"toggle",transform:"translate("+side*(W/2+12)+" 0)"});t.append(svg("circle",{r:10}),svg("path",{d:open?"M-4 0H4":"M-4 0H4M0 -4V4"}));g.append(t)}
    it.g=g;nodes.append(g)}
  }
  const hub=svg("g",{class:"hub"}),words=wrapTitle(data.title),top=-14-words.length*9;
- hub.append(svg("circle",{r:HUB}),svg("ellipse",{class:"shine",cx:0,cy:-HUB*.58,rx:HUB*.66,ry:HUB*.32}),...words.map((w,i)=>svg("text",{y:top+16+i*19,class:"title"},w)),...data.totals.map(([t,c],i)=>svg("text",{y:top+22+words.length*19+i*15,class:c},t)));
+ hub.append(svg("circle",{r:HUB}),...words.map((w,i)=>svg("text",{y:top+16+i*19,class:"title"},w)),...data.totals.map(([t,c],i)=>svg("text",{y:top+22+words.length*19+i*15,class:c},t)));
+ const sum=(data.got||0)+(data.spent||0);
+ if(sum){const share=data.got/sum*100;for(const [cls,len,from] of [["ri",share,0],["ro",100-share,share]])if(len>0)
+  hub.append(svg("circle",{class:"ring "+cls,r:HUB-6,pathLength:100,"stroke-dasharray":Math.max(.1,len-(len<100?3:0))+" 100","stroke-dashoffset":-from,transform:"rotate(-90)"}))}
  const world=svg("g",{id:"world"});world.append(lines,nodes,hub);box.replaceChildren(world);
  mapTree={at,data,all};
  // new branches grow out of their parent; the rest glide from where they were
  for(const it of all)if(!mapPos.has(it.n.id)){const from=it.parent&&mapPos.get(it.parent.n.id);mapPos.set(it.n.id,{x:from?from.x:0,y:from?from.y:0,vx:0,vy:0})}
  for(const id of [...mapPos.keys()])if(!at.has(id))mapPos.delete(id);
- $("mname").textContent=mapBy=="year"?mapMonth.slice(0,4):new Date(mapMonth+"-01T00:00").toLocaleDateString("en-IN",{month:"long",year:"numeric"});
- $("mnext").disabled=mapKey(mapMonth)>=mapKey(today.slice(0,7));
+ $("mname").textContent=mapLabel(true);
+ $("mnext").disabled=mapAtEnd();
  $("mhelp").textContent=!data.left.length&&!data.right.length?"No transactions this "+mapBy+".":mapFocus?"Newest first. Each branch shows whether it was Cash or Bank.":"Left is money in, right is money out. Moved money isn’t counted as spending.";
  const after=at.get(keep);
  if(before&&after&&mapView)mapView.off[after.side].y-=after.y-before.y;
@@ -1153,8 +1195,8 @@ function setupMap(){
  box.addEventListener("wheel",e=>{e.preventDefault();zoomMap(e.deltaY<0?1.1:.9)},{passive:false});
  box.addEventListener("keydown",e=>{const id=e.target.dataset?.id;if(id&&(e.key=="Enter"||e.key==" ")){e.preventDefault();tapMap(id)}});
  $("mzin").onclick=()=>zoomMap(1.25);$("mzout").onclick=()=>zoomMap(.8);$("mfit").onclick=fitMap;
- const month=step=>{const d=new Date(+mapMonth.slice(0,4),+mapMonth.slice(5)-1+step*(mapBy=="year"?12:1),1);mapMonth=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");if(mapMonth>today.slice(0,7))mapMonth=today.slice(0,7);mapSel="";paintMap(true)};
- for(const b of $("mby").children)b.onclick=()=>{mapBy=b.dataset.by;mapSel="";for(const x of $("mby").children)x.setAttribute("aria-pressed",x==b);$("mprev").setAttribute("aria-label","Previous "+mapBy);$("mnext").setAttribute("aria-label","Next "+mapBy);paintMap(true)};
+ const month=step=>{if(mapBy=="day"||mapBy=="week"){mapDay=dayAdd(mapDay,step*(mapBy=="week"?7:1));if(mapDay>today)mapDay=today;mapMonth=mapDay.slice(0,7);mapSel="";return paintMap(true)}const d=new Date(+mapMonth.slice(0,4),+mapMonth.slice(5)-1+step*(mapBy=="year"?12:1),1);mapMonth=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");if(mapMonth>today.slice(0,7))mapMonth=today.slice(0,7);mapSel="";paintMap(true)};
+ for(const b of $("mby").children)b.onclick=()=>{mapBy=b.dataset.by;if(mapBy=="day"||mapBy=="week")pickDay();mapSel="";for(const x of $("mby").children)x.setAttribute("aria-pressed",x==b);$("mprev").setAttribute("aria-label","Previous "+mapBy);$("mnext").setAttribute("aria-label","Next "+mapBy);paintMap(true)};
  $("mprev").onclick=()=>month(-1);$("mnext").onclick=()=>month(1);
 }
 setupMap();
@@ -1173,10 +1215,21 @@ function rename(a,b){
  for(const k in m.rules)m.rules[k]=sw(m.rules[k]);
  store.cats=m;persist();show(snapshot());
 }
-const EXTRA=[["Cash Withdrawal",/\batm\b|\batw\b|\bnwd\b|cash ?w(ith)?dr/i],["Interest",/\bint(erest)?\b\.? ?(pd|paid|cr|credit)|\binterest\b/i],["Salary",/salary|\bsal\b/i],["Savings & Investment",/\bsip\b|gullak|mutual|zerodha|groww|\bppf\b|\brd\b|\bfd\b/i],["EMI & Loans",/\bemi\b|loan/i],["Insurance",/insurance|\blic\b|premium/i],["Education",/school|college|tuition|course|fees? ?payment/i],["Personal Care",/salon|spa\b|parlour|nykaa/i],["Bank Charges",/charges?\b|\bchrg|penalty|\bgst\b|annual fee/i]];
+const EXTRA=[["Cash Withdrawal",/^(?!.*\bpos\b).*(\batm\b|\batw\b|\bnwd\b|cash ?w(ith)?dr)/i],["Interest",/\bint(erest)?\b\.? ?(pd|paid|cr|credit)|\binterest\b/i],["Salary",/salary|\bsal\b/i],["Savings & Investment",/\bsip\b|gullak|mutual|zerodha|groww|\bppf\b|\brd\b|\bfd\b/i],["EMI & Loans",/\bemi\b|loan/i],["Insurance",/insurance|\blic\b|premium/i],["Education",/school|college|tuition|course|fees? ?payment/i],["Personal Care",/salon|spa\b|parlour|nykaa/i],["Bank Charges",/charges?\b|\bchrg|penalty|\bgst\b|annual fee/i]];
 function payee(n){const p=n.split(/[\/\-|@]+/).map(x=>x.trim()).find(x=>/[a-z]{3}/i.test(x)&&!/^(upi|imps|neft|rtgs|pos|ach|p2a|p2m|p2p|dr|cr|to|by|transfer|mmt|bil|nach)$/i.test(x));return (p||n).toLowerCase().slice(0,30)}
+// The category used most for this party before, going the same way. A tie goes to the latest one.
+function fromHistory(p,dir){
+ if(!p)return null;const n={};let best=null;
+ for(const r of entries().sort((a,b)=>b.d.localeCompare(a.d))){
+  if(r.dir!=dir||!r.c||r.c=="Uncategorised"||kept(r.c)||r.n=="Reconciliation adjustment"||party(r.n)!=p)continue;
+  n[r.c]=(n[r.c]||0)+1}
+ for(const c in n)if(!best||n[c]>n[best])best=c;
+ return best&&{c:best,times:n[best]};
+}
 function guess(n,dir,who){
+ if(dir=="in"&&/CDM\d|S5NL\d|^(csh|cash) ?dep/i.test(n))return"Cash Deposit";
  const q=meta().rules,p=party(who||n),r=dir=="in"?q["in:"+p]:q[p];if(r)return r;
+ const past=fromHistory(p,dir);if(past)return past.c;
  const hit=[...EXTRA,...K].find(k=>k[1].test(n));if(hit)return hit[0];
  return dir=="in"?"Money Received":"Uncategorised";
 }
@@ -1205,15 +1258,16 @@ function fromSheet(rows){
 }
 async function fromPdf(buf){
  const pdf=await pdfjsLib.getDocument({data:buf,password:$("spw").value,isEvalSupported:false}).promise;
- const out=[];let col={},last=null,prev=null,block=null,opening=null;
+ const out=[];let col={},last=null,prev=null,block=null,opening=null,head="";
  for(let p=1;p<=pdf.numPages;p++){
   const items=(await (await pdf.getPage(p)).getTextContent()).items.filter(i=>i.str.trim()),lines=[];
   for(const i of items.sort((a,b)=>b.transform[5]-a.transform[5])){let L=lines.at(-1);if(!L||L.y-i.transform[5]>3)lines.push(L={y:i.transform[5],w:[]});L.w.push({s:i.str.trim(),x:i.transform[4],r:i.transform[4]+i.width})}
   for(const L of lines){
    L.w.sort((a,b)=>a.x-b.x);const text=L.w.map(w=>w.s).join(" ");
    const bf=text.match(/^([\d,]+\.\d\d)\s*CR\s+\d+\s+\d+\s/i);if(bf){opening=num(bf[1]);block=null;continue}
-   if(/^(WDL|DEP) TFR/.test(text)){block=[text];last=null;continue}
-   if(block&&!iso(text)){block.push(text);if(/BRANCH$/.test(text)||block.length>8)block=null;continue}
+   if(/^((WDL|DEP) TFR|POS ATM PURCH)/.test(text)){block=[text];last=null;continue}
+   if(/^(ATM WDL|CSH DEP)/.test(text)&&!iso(text)){head=text;block=null;last=null;continue}
+   if(block&&!iso(text)){block.push(text);if(/BRANCH$|^Page no/.test(text)||block.length>8)block=null;continue}
    if(/date/i.test(text)&&/debit|withdraw/i.test(text)){for(const w of L.w){if(/debit|withdraw/i.test(w.s))col.out=w.r;if(/credit|deposit/i.test(w.s))col.in=w.r}continue}
    const d=iso(text),nums=L.w.filter(w=>/^-?[\d,]+\.\d\d\s*(cr|dr)?\.?$/i.test(w.s));
    if(d&&nums.length){
@@ -1226,7 +1280,8 @@ async function fromPdf(buf){
     prev=bal;
     let n=text.replace(DATE,"").replace(DATE,"");for(const x of nums)n=n.replace(x.s,"");
     n=n.replace(/(^|\s)-(?=\s|$)/g," ").trim();if(block)block.push(n);
-    if(a)out.push(last={d,a,dir:dir||"out",check:!dir,n:n.trim(),more:block?2:0,block});else last=null;
+    n=(head+" "+n).trim();head="";
+    if(a)out.push(last={d,a,dir:dir||"out",check:!dir,n,more:block?2:0,block});else last=null;
    }else if(/opening balance|brought forward|b\/f/i.test(text)&&nums.length)prev=num(nums.at(-1).s);
    else if(last&&!d&&!nums.length&&last.more<2&&!/page|statement|balance|total/i.test(text)){last.n+=" "+text;last.more++}
    else last=null;
@@ -1239,33 +1294,51 @@ async function fromPdf(buf){
 }
 function tidy(r,t){
  t=t.replace(/^(WDL|DEP) TFR\s*/,"").replace(/\s*\d{10,} AT \d+.*$/,"").replace(/[₹ -]*(\s[\d,]+\.\d\d)+/g,"");
- const u=t.split("/"),i=u.indexOf("UPI");
+ t=t.replace(/\bM\/S\.?\s*/i,"M S ").replace(/\s*Page no.*$/,""); const u=t.split("/"),i=u.indexOf("UPI");
  if(i>=0&&u.length>4){r.n=u[3].trim();r.q=r.n+" "+u.slice(5).join(" ").replace(/\s/g,"").replace(/navi$/i,"")}
  else{const f=t.split("*");r.n=f[0]=="NEFT"?"NEFT "+f.at(-1).trim():t.trim();r.q=t}
 }
 function review(found){
- const have={};for(const r of Object.values(store).flatMap(x=>x.rows||[x]))if(!x_k(r)&&(r.mode=="Bank"||r.c=="Cash Deposit")){const k=r.d+(r.c=="Cash Deposit"&&r.mode=="Cash"?"in":r.dir)+r.a;have[k]=(have[k]||0)+1}
+ const have={};for(const r of Object.values(store).flatMap(x=>x.rows||[x]))if(!x_k(r)&&(r.bk||r.mode=="Bank"||r.c=="Cash Deposit")){const k=r.d+(r.bk||(r.c=="Cash Deposit"&&r.mode=="Cash"?"in":r.dir))+r.a;have[k]=(have[k]||0)+1}
  let dup=0;const rows=found.filter(r=>{const k=r.d+r.dir+r.a;if(have[k]){have[k]--;dup++;return false}return true}).map(r=>({...r,c:guess(r.q||r.n,r.dir,r.n)}));
+ const gone=[...(store.gone?.list||[])],typed=Object.values(store).flatMap(x=>x.rows||[x]).filter(r=>!x_k(r)&&!r.bk&&r.mode=="Bank");
+ for(const r of rows){const g=gone.indexOf(r.d+r.dir+r.a);
+  if(g>=0){gone.splice(g,1);r.skip=true;r.why="You deleted this earlier. Tick to add it again.";continue}
+  const i=typed.findIndex(x=>x.dir==r.dir&&x.a==r.a&&Math.abs(Date.parse(x.d)-Date.parse(r.d))==864e5);
+  if(i>=0){r.skip=true;r.why="Looks like your entry of "+dm(typed[i].d)+". Tick only if it is a different payment.";typed.splice(i,1)}}
+ const held=rows.filter(r=>r.skip).length;
  $("smsg").textContent=found.length?rows.length+" new entries found"+(dup?", "+dup+" already saved (skipped)":"")+"."+(found.opening!=null?" Opening bank balance: "+money(found.opening)+".":""):"No transactions found. Try the Excel or CSV download from your bank.";
+ const first=found.map(r=>r.d).sort()[0],o0=opening();
+ if(found.opening!=null&&store.opening&&first>o0.from){
+  const had=r2(entries().filter(r=>r.d>=o0.from&&r.d<first).reduce((s,r)=>s+(r.mode=="Bank"?(r.dir=="in"?r.a:-r.a):r.c=="Cash Deposit"&&r.dir=="out"?r.a:0),o0.bank));
+  if(Math.abs(had-found.opening)>.01)$("smsg").textContent+=" Warning: before "+dm(first)+"/"+first.slice(0,4)+" the app has "+money(had)+" in bank, so some entries may be missing.";
+ }
+ if(held)$("smsg").textContent+=" "+held+" left unticked for you to check.";
+ if(found.opening!=null&&store.opening&&first<o0.from)$("smsg").textContent+=" This is older than your start date ("+o0.from+"). If balances leave it out, change the start date under Set opening balances.";
  if(!rows.length)return $("srev").replaceChildren();
  const added=[],sels=[];
  const opts=(s,v)=>{s.replaceChildren(...[...C,...added].map(c=>new Option(c)),new Option("+ New category…","+"));s.value=v};
  for(const r of rows)if(!C.includes(r.c)&&!added.includes(r.c))added.push(r.c);
  const list=rows.map(r=>{const d=el("div",null,"e"),top=el("label",null,"r"),on=el("input"),s=el("select"),dir=el("select"),nw=el("input");
-  on.type="checkbox";on.checked=true;on.style.width="auto";on.onchange=()=>r.skip=!on.checked;
+  on.type="checkbox";on.checked=!r.skip;on.style.width="auto";on.onchange=()=>r.skip=!on.checked;
   const t=el("span",r.d.slice(8)+"/"+r.d.slice(5,7)+" · "+r.n.slice(0,50));t.style.cssText="flex:1;min-width:0;overflow-wrap:anywhere";
   top.append(on,t,el("b",money(r.a)));
   dir.add(new Option("Money out","out"));dir.add(new Option("Money in","in"));dir.value=r.dir;dir.onchange=()=>r.dir=dir.value;
   opts(s,r.c);sels.push([s,r]);nw.placeholder="New category name";nw.hidden=true;
   s.onchange=()=>{nw.hidden=s.value!="+";if(s.value!="+"){r.c=s.value;r.edited=true;for(const[o,q]of sels)if(q!=r&&!q.edited&&payee(q.n)==payee(r.n)){q.c=r.c;o.value=r.c}}};
   nw.onchange=()=>{const v=nw.value.trim();if(!v||v=="+")return;if(!C.includes(v)&&!added.includes(v))added.push(v);for(const[o,q]of sels)opts(o,q.c);r.c=s.value=v;s.onchange()};
-  d.append(top,s,dir,nw);if(r.check)d.append(el("small","Check: money in or out?"));return d});
+  d.append(top,s,dir,nw);if(r.why)d.append(el("small",r.why));const past=fromHistory(party(r.n),r.dir);if(past&&past.c==r.c)d.append(el("small","Same as "+past.times+" earlier "+(past.times==1?"entry":"entries")));if(r.check)d.append(el("small","Check: money in or out?"));return d});
  const save=el("button","Add selected entries");save.type="button";
  save.onclick=()=>{const m=meta(),pick=rows.filter(r=>!r.skip),t=Date.now();if(!pick.length)return;
-  pick.forEach((r,i)=>{store["e"+t+"-b"+i]={d:r.d,a:r.a,n:r.n.slice(0,80),c:r.c,mode:"Bank",dir:r.dir};if(!C.includes(r.c)&&!m.list.includes(r.c))m.list.push(r.c);if(r.edited)m.rules[(r.dir=="in"?"in:":"")+party(r.n)]=r.c});
+  pick.forEach((r,i)=>{store["e"+t+"-b"+i]={d:r.d,a:r.a,n:r.n.slice(0,80),c:r.c,mode:"Bank",dir:r.dir,bk:r.dir};if(r.c=="Cash Deposit"&&r.dir=="in")Object.assign(store["e"+t+"-b"+i],{mode:"Cash",dir:"out"});if(!C.includes(r.c)&&!m.list.includes(r.c))m.list.push(r.c);if(r.edited)m.rules[(r.dir=="in"?"in:":"")+party(r.n)]=r.c});
   store.cats=m;
+  if(store.gone)for(const r of pick){const g=store.gone.list.indexOf(r.d+r.dir+r.a);if(g>=0)store.gone.list.splice(g,1)}
+  const days=pick.map(r=>r.d).sort();
+  store.imports={k:8,list:[{on:today,file:$("sf").files[0]?.name||"Statement",count:pick.length,from:days[0],to:days.at(-1)},...(store.imports?.list||[])].slice(0,50)};
   if(found.opening!=null){const first=found.map(r=>r.d).sort()[0],o=opening(),had=store.opening;
-   if(!had||first.slice(0,7)==o.from.slice(0,7))store.opening={k:2,cash:o.cash,bank:found.opening,from:had?o.from:first}}
+   // an older statement moves the start date back only if it runs right up to the current opening balance
+   const joins=had&&first<o.from&&!o.cash&&Math.abs(found.reduce((s,r)=>r.d<o.from?s+(r.dir=="in"?r.a:-r.a):s,found.opening)-o.bank)<.01;
+   if(!had||joins||first.slice(0,7)==o.from.slice(0,7)&&first>=o.from&&!entries().some(r=>r.mode=="Bank"&&r.d>=o.from&&r.d<first))store.opening={k:2,cash:o.cash,bank:found.opening,from:had&&!joins?o.from:first}}
   try{$("mon").value=pick.map(r=>r.d).sort().at(-1).slice(0,7);persist();show(snapshot());$("srev").replaceChildren();$("smsg").textContent=pick.length+" entries added."}catch(_){$("smsg").textContent="Couldn’t save. Storage may be full."}};
  $("srev").replaceChildren(...list,save);
 }

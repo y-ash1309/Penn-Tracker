@@ -246,6 +246,16 @@ button[type=submit],#add,#add2,#add3,#mchips button[aria-pressed=true],.sw butto
 html.onmap{background:#000!important}html.onmap body{background:transparent!important}
 #bg{display:none;position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 html.onmap #bg{display:block}
+/* One unbroken background: reach past both screen edges, and drop the header band and map frame. */
+html.onmap #bg{top:-80px;bottom:auto;height:calc(100vh + 160px);height:calc(100lvh + 160px)}
+html.onmap body::before{background:linear-gradient(#000 25%,#0000);height:calc(env(safe-area-inset-top,0px) + 16px);-webkit-backdrop-filter:none;backdrop-filter:none}
+/* The map sits directly on the background: full width, soft top and bottom, see-through boxes. */
+html.onmap #v5 #mapbox{margin-left:calc(-1 * max(16px,env(safe-area-inset-left,0px)));margin-right:calc(-1 * max(16px,env(safe-area-inset-right,0px)));border-radius:0;border-width:0}
+html.onmap #v5 #map{-webkit-mask-image:linear-gradient(#0000,#000 8%,#000 90%,#0000);mask-image:linear-gradient(#0000,#000 8%,#000 90%,#0000)}
+html.onmap #v5 #map .node>rect{fill:#16161899;stroke:#ffffff1f}
+html.onmap #v5 #map .node.sel>rect,html.onmap #v5 #map .node:focus-visible>rect{stroke:var(--c)}
+html.onmap #v5 #mhint{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+html.onmap #v5 #mapbox{background:transparent;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 #v5 #mper{display:block;width:auto;margin:0 auto 8px;padding:11px 22px;border-radius:99px;background-color:#141414;border:1px solid #262626;color:#fff;font-weight:600;box-shadow:none;text-align:center}
 #v5 #mapbox{background:#0a0a0a8c}
 #v5 #map path{stroke-linecap:round}
@@ -1156,7 +1166,7 @@ function paintMap(refit,keep){
  $("mhelp").textContent=!data.left.length&&!data.right.length?"No transactions this "+mapBy+".":mapFocus?"Newest first. Each branch shows whether it was Cash or Bank.":"Left is money in, right is money out. Moved money isn’t counted as spending.";
  const after=at.get(keep);
  if(before&&after&&mapView)mapView.off[after.side].y-=after.y-before.y;
- if(refit||!mapView)fitMap();else moveMap();
+ if(refit||!mapView||!before&&!seen.size)fitMap();else moveMap();
  const mine=splits().filter(b=>mapIn(b.d)),m=$("msplit");m.hidden=!mine.length;
  m.replaceChildren(el("b","Splits"),splitBox(mine));
  drawInfo();
@@ -1258,7 +1268,7 @@ function rename(a,b){
  for(const k in m.rules)m.rules[k]=sw(m.rules[k]);
  store.cats=m;persist();show(snapshot());
 }
-const EXTRA=[["Cash Withdrawal",/^(?!.*\bpos\b).*(\batm\b|\batw\b|\bnwd\b|cash ?w(ith)?dr)/i],["Interest",/\bint(erest)?\b\.? ?(pd|paid|cr|credit)|\binterest\b/i],["Salary",/salary|\bsal\b/i],["Savings & Investment",/\bsip\b|gullak|mutual|zerodha|groww|\bppf\b|\brd\b|\bfd\b/i],["EMI & Loans",/\bemi\b|loan/i],["Insurance",/insurance|\blic\b|premium/i],["Education",/school|college|tuition|course|fees? ?payment/i],["Personal Care",/salon|spa\b|parlour|nykaa/i],["Bank Charges",/charges?\b|\bchrg|penalty|\bgst\b|annual fee/i]];
+const EXTRA=[["Cash Withdrawal",/^(?!.*\bpos\b).*(\batm\b|\batw\b|\bnwd\b|cash ?w(ith)?dr)/i],["Interest",/\bint(erest)?\b\.? ?(pd|paid|cr|credit)|\binterest\b/i],["Salary",/salary|\bsal\b/i],["Savings & Investment",/\bsip\b|gullak|mutual|zerodha|groww|\bppf\b|\brd\b|\bfd\b/i],["EMI & Loans",/\bemi\b|loan/i],["Insurance",/insurance|\blic\b|premium/i],["Education",/school|college|tuition|course|fees? ?payment/i],["Personal Care",/salon|spa\b|parlour|nykaa/i],["Bank Charges",/atm ?card ?amc|charges?\b|\bchrg|penalty|\bgst\b|annual fee/i]];
 function payee(n){const p=n.split(/[\/\-|@]+/).map(x=>x.trim()).find(x=>/[a-z]{3}/i.test(x)&&!/^(upi|imps|neft|rtgs|pos|ach|p2a|p2m|p2p|dr|cr|to|by|transfer|mmt|bil|nach)$/i.test(x));return (p||n).toLowerCase().slice(0,30)}
 // The category used most for this party before, going the same way. A tie goes to the latest one.
 function fromHistory(p,dir){
@@ -1309,7 +1319,7 @@ async function fromPdf(buf){
    L.w.sort((a,b)=>a.x-b.x);const text=L.w.map(w=>w.s).join(" ");
    const bf=text.match(/^([\d,]+\.\d\d)\s*CR\s+\d+\s+\d+\s/i);if(bf){opening=num(bf[1]);block=null;continue}
    if(/^((WDL|DEP) TFR|POS ATM PURCH)/.test(text)){block=[text];last=null;continue}
-   if(/^(ATM WDL|CSH DEP)/.test(text)&&!iso(text)){head=text;block=null;last=null;continue}
+   if(/^(ATM WDL|CSH DEP|DEBIT\s+ATM)/.test(text)&&!iso(text)){head=text;block=null;last=null;continue}
    if(block&&!iso(text)){block.push(text);if(/BRANCH$|^Page no/.test(text)||block.length>8)block=null;continue}
    if(/date/i.test(text)&&/debit|withdraw/i.test(text)){for(const w of L.w){if(/debit|withdraw/i.test(w.s))col.out=w.r;if(/credit|deposit/i.test(w.s))col.in=w.r}continue}
    const d=iso(text),nums=L.w.filter(w=>/^-?[\d,]+\.\d\d\s*(cr|dr)?\.?$/i.test(w.s));

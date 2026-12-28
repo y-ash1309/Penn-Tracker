@@ -1,4 +1,4 @@
-const CACHE="ryt-v43";
+const CACHE="ryt-v45";
 const ASSETS=["./","./index.html","./manifest.webmanifest","./icon-192.png?v=5","./icon-512.png?v=5",
 "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js",
 "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",

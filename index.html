@@ -146,6 +146,7 @@ input,select,textarea{background:#141414;border:1px solid #262626;color:#fff}.he
 #vclose{position:sticky;top:0;z-index:1}#viewer{overscroll-behavior:contain}#viewer canvas{width:100%;border-radius:12px;margin-top:10px}
 button{touch-action:manipulation;transition:transform .1s,opacity .1s}button:active{transform:scale(.97);opacity:.8}button:disabled{opacity:.5}
 .billrow{margin-top:8px}#recs select{width:100%;margin-bottom:8px}#recs button.x{display:block;margin-left:auto}
+#mby{display:flex;gap:6px;margin-bottom:8px}#mby button{flex:1;margin:0;padding:9px;background:#0d0d0d;color:#fff;border:1px solid #ffffff40}#mby button[aria-pressed=true]{background:#fff;color:#000}
 .mapbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}.mapbar button{width:44px;height:40px;margin:0;font-size:20px;padding:0;background:#0d0d0d;color:#fff;border:1px solid #ffffff40}.mapbar b{font-size:17px;color:#fff}
 #mchips{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}#mchips::-webkit-scrollbar{display:none}
 #mchips button{flex:none;width:auto;margin:0;display:flex;align-items:center;gap:6px;padding:6px 12px 6px 6px;border-radius:20px;background:#0d0d0d;color:#fff;border:1px solid #ffffff40;font-size:12px;font-weight:700;text-transform:uppercase;white-space:nowrap}
@@ -269,6 +270,7 @@ button[type=submit],#add,#add2,#add3,#mchips button[aria-pressed=true],.sw butto
 <div id="v3" hidden><div class="c hero"><b>Where your money went</b><div id="donut"><span id="mid">…</span></div><div id="ins">Waiting for your entries…</div></div><details class="c fold"><summary>Reconcile cash &amp; bank</summary><small>Count your cash, check your bank app and enter both.</small><input id="rc" type="number" inputmode="decimal" step="0.01" placeholder="Actual cash in hand ₹" aria-label="Actual cash in hand"><input id="rb" type="number" inputmode="decimal" step="0.01" placeholder="Actual bank balance ₹" aria-label="Actual bank balance"><div id="rec"></div><button type="button" id="radj" hidden></button><small id="rmsg" role="status"></small></details>
 <div class="c"><b>Overall</b><div id="all"></div></div><details class="c fold"><summary>Month by month</summary><div id="months"></div></details><details class="c fold"><summary>Categories</summary><div id="allcats"></div></details><details class="c fold"><summary>Forgone dues</summary><div id="forgone"></div></details><details class="c fold"><summary>Splits by person</summary><div id="people"></div></details></div>
 <div id="v5" hidden>
+<div id="mby" role="group" aria-label="Map period"><button type="button" data-by="month" aria-pressed="true">Month</button><button type="button" data-by="year" aria-pressed="false">Year</button></div>
 <div class="mapbar"><button type="button" id="mprev" aria-label="Previous month">‹</button><b id="mname"></b><button type="button" id="mnext" aria-label="Next month">›</button></div>
 <div id="mchips" role="group" aria-label="Branches"></div>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
@@ -332,9 +334,12 @@ function draw(){
  $("cats").replaceChildren(...C.map(c=>[c,sum(spend.filter(r=>r.c==c))]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).map(([c,v],i,a)=>bar(c,v,a[0][1])));
  const row=(r,pre)=>{
   const s=el("select");s.setAttribute("aria-label","Category");C.forEach(c=>s.add(new Option(c)));s.add(newOption());s.value=r.c;
-  s.onchange=()=>{if(s.value=="+")return;let p;if(r.i==null)p=col.doc(r.id).update({c:s.value});else{const list=docs.find(x=>x.id==r.id).data.rows.map(x=>({...x}));list[r.i].c=s.value;p=col.doc(r.id).update({rows:list})}p.catch(fail)};
+  s.onchange=()=>{if(s.value=="+")return;try{setCategory(r,s.value)}catch(e){fail(e)}};
   const edit=el("div",null,"r");edit.append(s);
+
   if(r.i==null){const x=el("button","✕","x");x.setAttribute("aria-label","Delete");x.onclick=()=>remove(x,r);edit.append(x)}
+  const others=r.virtual||r.c=="Uncategorised"?0:sameParty(r,r.c).length;
+  if(others){const all=el("button","Use "+r.c+" for "+others+" more from this party");all.type="button";all.style.flexBasis="100%";all.onclick=()=>{try{setCategory(r,r.c)}catch(e){fail(e)}};edit.append(all);edit.style.flexWrap="wrap"}
   let body=r.virtual?[el("small","Cancelled out against money owed to you. No cash or bank money moved.")]:[edit,pickNew(s,()=>s.onchange())];
   if(r.n)body.push(el("small",r.n));
   if(r.split)body.push(pair("Your share",money(r2(r.a-r.less))),pair("Others’ share",money(r2(r.less))));
@@ -444,6 +449,27 @@ function drawBal(all){
  $("bal2").replaceChildren(...cells.map((t,i)=>el(i<3||i>11?"b":"span",t)));
 }
 $("sv").onclick=async()=>{try{if(!$("of").value)return $("msg4").textContent="Choose a start date.";await col.doc("opening").set({k:2,cash:+$("oc").value,bank:+$("ob").value,from:$("of").value});$("msg4").textContent="Saved"}catch(_){$("msg4").textContent="Couldn’t save. Try again."}};
+// a party's category follows every entry going the same way; split and transfer entries are left alone
+function kept(c){return["Paid for Others","Cash Withdrawal","Cash Deposit"].includes(c)}
+function stored(){return Object.entries(store).filter(([,v])=>!v.k).flatMap(([id,v])=>v.rows?v.rows.map((row,i)=>({id,i,row})):[{id,i:null,row:v}])}
+function sameParty(r,c){const p=party(r.n);if(!p||kept(c))return[];
+ return stored().filter(x=>!(x.id==r.id&&x.i==(r.i??null))&&x.row.dir==r.dir&&x.row.c!=c&&!kept(x.row.c)&&party(x.row.n)==p)}
+function setCategory(r,c){
+ const before=JSON.stringify(store),others=sameParty(r,c),mine=x=>x.id==r.id&&x.i==(r.i??null);
+ const one=()=>{const x=stored().find(mine);if(x)x.row.c=c};
+ one();others.forEach(o=>{const x=stored().find(y=>y.id==o.id&&y.i==o.i);x.row.c=c});
+ const p=party(r.n);
+ if(p&&!kept(c)){const m=meta();m.rules={...m.rules,[(r.dir=="in"?"in:":"")+p]:c};store.cats=m}
+ persist();
+ if(others.length)notice((others.length+1)+" “"+r.n+"” entries are now "+c+".",()=>{store=JSON.parse(before);one();persist()});
+}
+function notice(text,undo){
+ document.getElementById("note2")?.remove();
+ const d=el("div",null,"c"),a=el("button","Only this one"),b=el("button","OK");d.id="note2";d.setAttribute("role","status");
+ d.style.cssText="position:fixed;left:14px;right:14px;bottom:calc(100px + env(safe-area-inset-bottom,0px));z-index:50;background:#1c1c1c;color:#fff;margin:0";
+ a.type=b.type="button";a.onclick=()=>{try{undo()}catch(e){fail(e)}d.remove()};b.onclick=()=>d.remove();
+ const r=el("div",null,"r");r.append(a,b);d.append(el("div",text),r);document.body.append(d);setTimeout(()=>d.remove(),12000);
+}
 function remove(x,r){
  if(x.textContent=="✕"){x.textContent=splits().some(b=>b.ref==key(r))?"Delete? Split stays":"Delete?";setTimeout(()=>x.textContent="✕",4000)}
  else col.doc(r.id).delete().catch(fail)}
@@ -970,6 +996,8 @@ async function billText(file){
 }
 // ---------- money map ----------
 
+var mapBy="month";
+function mapKey(m){return mapBy=="year"?m.slice(0,4):m}
 function drawMap(all){mapAll=all;mapMonth=mapMonth||today.slice(0,7);try{paintMap(false)}catch(e){console.error(e);$("mhelp").textContent="The map couldn’t be drawn. Your entries are safe."}}
 function focusData(rows,cat){
  const a=rows.filter(r=>r.c==cat),inn=a.every(r=>r.dir=="in"),val=r=>inn||["Cash Withdrawal","Cash Deposit","Savings & Investment","Paid for Others"].includes(cat)?r.a:r2(r.a-(r.less||0));
@@ -990,7 +1018,7 @@ function mapChips(rows){
  box.scrollLeft=x;
 }
 function mapData(){
- const rows=mapAll.filter(r=>r.d.startsWith(mapMonth)).sort((a,b)=>b.d.localeCompare(a.d)),move=["Cash Withdrawal","Cash Deposit"],apart=[...move,"Savings & Investment","Paid for Others"];
+ const rows=mapAll.filter(r=>r.d.startsWith(mapKey(mapMonth))).sort((a,b)=>b.d.localeCompare(a.d)),move=["Cash Withdrawal","Cash Deposit"],apart=[...move,"Savings & Investment","Paid for Others"];
  const add=a=>r2(a.reduce((s,x)=>s+x,0));
  const leaf=(pre,r,v)=>({id:pre+key(r),name:r.n||r.c,value:v,sub:money(v)+" · "+(r.virtual?"Set off":r.mode),row:r,red:!!r.due&&r.dir=="out"});
  // one node per category, holding its transactions
@@ -1001,7 +1029,7 @@ function mapData(){
  const spent=add(spend.map(net)),got=add(income.map(full));
  mapChips(rows);
  if(mapFocus)return focusData(rows,mapFocus);
- const hub={spent,got,title:new Date(mapMonth+"-01T00:00").toLocaleDateString("en-IN",{month:"long"}),totals:[["↑ Spent "+money(spent),"tout"],["↓ In "+money(got),"tin"]]};
+ const hub={spent,got,title:mapBy=="year"?mapMonth.slice(0,4):new Date(mapMonth+"-01T00:00").toLocaleDateString("en-IN",{month:"long"}),totals:[["↑ Spent "+money(spent),"tout"],["↓ In "+money(got),"tin"]]};
  const moved=rows.filter(r=>apart.includes(r.c)&&!(r.dir=="in"&&move.includes(r.c)));
  return{...hub,left:cats("in:",income,full),right:cats("out:",spend,net).concat(cats("mv:",moved,full,{moved:true}))};
 }
@@ -1041,9 +1069,9 @@ function paintMap(refit,keep){
  // new branches grow out of their parent; the rest glide from where they were
  for(const it of all)if(!mapPos.has(it.n.id)){const from=it.parent&&mapPos.get(it.parent.n.id);mapPos.set(it.n.id,{x:from?from.x:0,y:from?from.y:0,vx:0,vy:0})}
  for(const id of [...mapPos.keys()])if(!at.has(id))mapPos.delete(id);
- $("mname").textContent=new Date(mapMonth+"-01T00:00").toLocaleDateString("en-IN",{month:"long",year:"numeric"});
- $("mnext").disabled=mapMonth>=today.slice(0,7);
- $("mhelp").textContent=!data.left.length&&!data.right.length?"No transactions this month.":mapFocus?"Newest first. Each branch shows whether it was Cash or Bank.":"Left is money in, right is money out. Moved money isn’t counted as spending.";
+ $("mname").textContent=mapBy=="year"?mapMonth.slice(0,4):new Date(mapMonth+"-01T00:00").toLocaleDateString("en-IN",{month:"long",year:"numeric"});
+ $("mnext").disabled=mapKey(mapMonth)>=mapKey(today.slice(0,7));
+ $("mhelp").textContent=!data.left.length&&!data.right.length?"No transactions this "+mapBy+".":mapFocus?"Newest first. Each branch shows whether it was Cash or Bank.":"Left is money in, right is money out. Moved money isn’t counted as spending.";
  const after=at.get(keep);
  if(before&&after&&mapView)mapView.off[after.side].y-=after.y-before.y;
  if(refit||!mapView)fitMap();else moveMap();
@@ -1125,7 +1153,8 @@ function setupMap(){
  box.addEventListener("wheel",e=>{e.preventDefault();zoomMap(e.deltaY<0?1.1:.9)},{passive:false});
  box.addEventListener("keydown",e=>{const id=e.target.dataset?.id;if(id&&(e.key=="Enter"||e.key==" ")){e.preventDefault();tapMap(id)}});
  $("mzin").onclick=()=>zoomMap(1.25);$("mzout").onclick=()=>zoomMap(.8);$("mfit").onclick=fitMap;
- const month=step=>{const d=new Date(+mapMonth.slice(0,4),+mapMonth.slice(5)-1+step,1);mapMonth=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");mapSel="";paintMap(true)};
+ const month=step=>{const d=new Date(+mapMonth.slice(0,4),+mapMonth.slice(5)-1+step*(mapBy=="year"?12:1),1);mapMonth=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");if(mapMonth>today.slice(0,7))mapMonth=today.slice(0,7);mapSel="";paintMap(true)};
+ for(const b of $("mby").children)b.onclick=()=>{mapBy=b.dataset.by;mapSel="";for(const x of $("mby").children)x.setAttribute("aria-pressed",x==b);$("mprev").setAttribute("aria-label","Previous "+mapBy);$("mnext").setAttribute("aria-label","Next "+mapBy);paintMap(true)};
  $("mprev").onclick=()=>month(-1);$("mnext").onclick=()=>month(1);
 }
 setupMap();
@@ -1147,7 +1176,7 @@ function rename(a,b){
 const EXTRA=[["Cash Withdrawal",/\batm\b|\batw\b|\bnwd\b|cash ?w(ith)?dr/i],["Interest",/\bint(erest)?\b\.? ?(pd|paid|cr|credit)|\binterest\b/i],["Salary",/salary|\bsal\b/i],["Savings & Investment",/\bsip\b|gullak|mutual|zerodha|groww|\bppf\b|\brd\b|\bfd\b/i],["EMI & Loans",/\bemi\b|loan/i],["Insurance",/insurance|\blic\b|premium/i],["Education",/school|college|tuition|course|fees? ?payment/i],["Personal Care",/salon|spa\b|parlour|nykaa/i],["Bank Charges",/charges?\b|\bchrg|penalty|\bgst\b|annual fee/i]];
 function payee(n){const p=n.split(/[\/\-|@]+/).map(x=>x.trim()).find(x=>/[a-z]{3}/i.test(x)&&!/^(upi|imps|neft|rtgs|pos|ach|p2a|p2m|p2p|dr|cr|to|by|transfer|mmt|bil|nach)$/i.test(x));return (p||n).toLowerCase().slice(0,30)}
 function guess(n,dir,who){
- const r=meta().rules[payee(who||n)];if(r)return r;
+ const q=meta().rules,p=party(who||n),r=dir=="in"?q["in:"+p]:q[p];if(r)return r;
  const hit=[...EXTRA,...K].find(k=>k[1].test(n));if(hit)return hit[0];
  return dir=="in"?"Money Received":"Uncategorised";
 }
@@ -1233,7 +1262,7 @@ function review(found){
   d.append(top,s,dir,nw);if(r.check)d.append(el("small","Check: money in or out?"));return d});
  const save=el("button","Add selected entries");save.type="button";
  save.onclick=()=>{const m=meta(),pick=rows.filter(r=>!r.skip),t=Date.now();if(!pick.length)return;
-  pick.forEach((r,i)=>{store["e"+t+"-b"+i]={d:r.d,a:r.a,n:r.n.slice(0,80),c:r.c,mode:"Bank",dir:r.dir};if(!C.includes(r.c)&&!m.list.includes(r.c))m.list.push(r.c);if(r.edited)m.rules[payee(r.n)]=r.c});
+  pick.forEach((r,i)=>{store["e"+t+"-b"+i]={d:r.d,a:r.a,n:r.n.slice(0,80),c:r.c,mode:"Bank",dir:r.dir};if(!C.includes(r.c)&&!m.list.includes(r.c))m.list.push(r.c);if(r.edited)m.rules[(r.dir=="in"?"in:":"")+party(r.n)]=r.c});
   store.cats=m;
   if(found.opening!=null){const first=found.map(r=>r.d).sort()[0],o=opening(),had=store.opening;
    if(!had||first.slice(0,7)==o.from.slice(0,7))store.opening={k:2,cash:o.cash,bank:found.opening,from:had?o.from:first}}

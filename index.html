@@ -794,6 +794,8 @@ function nameBox(done){
 function pickNew(sel,done){
  const box=nameBox(v=>{box.hidden=true;if(![...sel.options].some(o=>o.value==v))sel.add(new Option(v));sel.value=v;done&&done(v)});box.hidden=true;
  sel.addEventListener("change",()=>{box.hidden=sel.value!="+";if(!box.hidden)box.firstChild.focus()});
+ let last=sel.value;sel.addEventListener("focus",()=>{if(sel.value!="+")last=sel.value});
+ box.className+=" newcat";box.cancel=t=>{if(box.hidden||box.contains(t)||t==sel)return;box.hidden=true;sel.value=last};
  return box}
 function netText(v){return v>.001?"Owes you "+money(r2(v)):v<-.001?"You owe "+money(r2(-v)):"Settled"}
 function friendNames(){const m=new Map();for(const n of [...splits().flatMap(b=>b.shares.map(y=>y.n)),...borrows().map(b=>b.n)])if(!m.has(n.toLowerCase()))m.set(n.toLowerCase(),n);return m}
@@ -1480,27 +1482,31 @@ function adopt(){let n=0;for(const [id,v] of Object.entries(store))if(v.k==1&&v.
 async function keepOld(id){const old=await getFile(id),rec=store["x_"+id];if(!old||!rec)return;const f="f"+Date.now();await putFile(f,old);rec.files.push(f);saveStore()}
 
 const dlg=el("dialog");dlg.id="billask";document.body.append(dlg);
-dlg.addEventListener("cancel",e=>e.preventDefault());
-let queue=[],askTimer;
+dlg.addEventListener("cancel",()=>{queue=[]});
+dlg.addEventListener("click",e=>{if(e.target!=dlg)return;const b=dlg.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom){queue=[];dlg.close()}});
+let queue=[],askTimer,newest="";
 function askBills(refs){const rows=entryMap(),done=coveredSet(),seen=new Set(queue);for(const ref of refs)if(needsBill(rows.get(ref))&&!done.has(ref)&&!seen.has(ref)){seen.add(ref);queue.push(ref)}clearTimeout(askTimer);askTimer=setTimeout(nextBill,60)}
 function nextBill(){
  if(dlg.open)return;
  if(!queue.length)return;
  const rows=entryMap(),done=coveredSet();while(queue.length&&(!rows.get(queue[0])||done.has(queue[0])))queue.shift();
  if(!queue.length)return;
- const ref=queue[0],r=entryAt(ref),file=el("input"),why=el("input"),msg=el("small"),ok=el("button","Save"),later=el("button","Do these later");
+ const ref=queue[0],r=entryAt(ref),file=el("input"),why=el("input"),msg=el("small"),ok=el("button","Save"),later=el("button",queue.length>1?"Do these later":"Add bill later"),del=el("button","Delete this entry");
  file.type="file";file.accept="image/*,application/pdf";file.setAttribute("aria-label","Bill photo or PDF");
  why.placeholder="No bill? Write the reason";why.setAttribute("aria-label","Reason for no bill");why.maxLength=200;
- ok.type=later.type="button";msg.setAttribute("role","alert");
+ ok.type=later.type=del.type="button";why.enterKeyHint="done";why.onkeydown=e=>{if(e.key=="Enter"){e.preventDefault();ok.click()}};msg.setAttribute("role","alert");
  ok.onclick=async()=>{const f=file.files[0],reason=why.value.trim();
-  if(!f&&reason.length<3){msg.textContent="Attach the bill or write why there isn’t one.";return}
+  if(!f&&reason.length<2){msg.textContent="Attach the bill, or write a reason of 2 letters or more.";return}
   ok.disabled=true;
   try{const files=[];if(f){const id="f"+Date.now();await putFile(id,await shrink(f));files.push(id)}
    store["x_"+ref]={k:10,ref,d:r.d,n:r.n||r.c,a:r.a,files,reason:f?"":reason};persist();queue.shift();dlg.close();nextBill()}
   catch(_){msg.textContent="Couldn’t save. Storage may be full.";ok.disabled=false}};
  later.onclick=()=>{queue=[];dlg.close()};
+ del.onclick=async()=>{if(!del.dataset.sure){del.dataset.sure=1;del.textContent="Tap again to delete";return}
+  del.disabled=true;try{await col.doc(ref.split(":")[0]).delete();queue.shift();dlg.close();nextBill()}catch(_){msg.textContent="Couldn’t delete. Try again.";del.disabled=false}};
  dlg.replaceChildren(el("b","Attach the bill"),el("div",dm(r.d)+" · "+(r.n||r.c)+" · "+money(r.a)),file,why,msg,ok);
- if(queue.length>1)dlg.append(later);
+ dlg.append(later);
+ if(queue.length==1&&ref==newest)dlg.append(del);
  dlg.showModal();
 }
 
@@ -1508,7 +1514,7 @@ function nextBill(){
 const baseDoc=col.doc;
 col.doc=id=>{const d=baseDoc(id),set=d.set;d.set=async data=>{const fresh=!store[id];await set(data);
  if(!fresh)return;
- if(id[0]=="e")setTimeout(()=>askBills([id+":"]));
+ if(id[0]=="e"){newest=id+":";setTimeout(()=>askBills([id+":"]))}
  else if(data.k==1&&!data.file)setTimeout(()=>askBills([data.ref]))};return d};
 
 const box=el("details",null,"c fold"),title=el("summary","Bills archive"),find=el("input"),only=el("select"),list=el("div");
@@ -1525,7 +1531,7 @@ function drawBills(){
  list.replaceChildren(...rows.slice(0,100).map(b=>{const e=el("div",null,"e");
   e.append(pair((b.split?"Split · ":"")+(b.n||b.c),money(b.a)),el("small",dm(b.d)+"/"+b.d.slice(2,4)+(b.pending?" · Bill pending":b.reason?" · No bill: "+b.reason:"")));
   const act=el("div",null,"r billrow");
-  if(b.pending){const x=el("button","Add bill or reason");x.type="button";x.onclick=()=>{queue=[b.ref];nextBill()};act.append(x)}
+  if(b.pending){const x=el("button","Add bill or reason");x.type="button";x.onclick=()=>{queue=[b.ref];newest="";nextBill()};act.append(x)}
   else b.files.forEach((f,i)=>{const x=el("button",i?"Earlier bill "+i:"View bill");x.type="button";x.onclick=()=>viewFile(f);act.append(x)});
   e.append(act);return e}));
  if(!rows.length)list.append(el("div","No bills to show.","e"));
@@ -1535,6 +1541,16 @@ find.oninput=only.onchange=box.ontoggle=drawBills;
 col.onSnapshot(()=>{adopt();drawBills()});
 </script>
 <style>#billask{box-sizing:border-box;width:min(92vw,380px);border:1px solid #8886;border-radius:18px;padding:18px;background:#fff;color:#000}
-#billask>*{display:block;width:100%;box-sizing:border-box;margin:0 0 10px}#billask::backdrop{background:#000a}
+#billask>*{display:block;width:100%;box-sizing:border-box;margin:0 0 10px}#billask{max-height:85dvh;overflow:auto}#billask::backdrop{background:#000a}
 @media(prefers-color-scheme:dark){#billask{background:#1c1c1c;color:#fff}}</style>
+<script>
+// A tap outside an open window closes it.
+document.addEventListener("click",e=>{const t=e.target;if(!t.isConnected)return;
+ const note=$("note2");if(note&&!note.contains(t))note.remove();
+ if(!$("tf").hidden&&!$("tf").contains(t)&&!t.closest("#qtr,dialog,#viewer"))$("tf").hidden=true;
+ for(const b of document.querySelectorAll(".newcat"))b.cancel(t);
+ if(mapSel&&!t.closest("#minfo,.node,dialog,#viewer")){mapSel="";paintMap(false)}
+},true);
+</script>
+<style>@media(hover:none){body>*{cursor:pointer}}</style>
 </body></html>

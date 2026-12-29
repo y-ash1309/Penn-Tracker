@@ -290,7 +290,6 @@ html.onmap #v5 #mapbox{background:transparent;border-color:transparent;box-shado
 <div class="c"><b>Quick transaction</b><div class="quick"><button type="button" id="qin" class="g"><span>↙</span>Income</button><button type="button" id="qout" class="rd"><span>↗</span>Expense</button><button type="button" id="qtr" class="bl"><span>⇄</span>Transfer</button></div>
 <form id="tf" hidden><select id="tw" aria-label="Transfer direction"><option value="w">Bank → Cash (ATM)</option><option value="d">Cash → Bank (deposit)</option></select><input id="ta" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="Amount ₹" aria-label="Transfer amount" required><input id="td" type="date" aria-label="Transfer date"><button>Save transfer</button></form><small id="tmsg" role="status"></small></div>
 <div class="c find"><input id="q" type="search" placeholder="Search entries" aria-label="Search all entries"><div class="r"><select id="fm" aria-label="Cash or bank"><option value="">Cash &amp; bank</option><option>Cash</option><option>Bank</option></select><select id="fd" aria-label="In or out"><option value="">In &amp; out</option><option value="out">Money out</option><option value="in">Money in</option></select></div><select id="fc" aria-label="Category filter"></select><div id="found"></div></div>
-<div class="c"><b>Pocket money budget</b><div id="bud" style="margin-top:6px"></div><div class="r"><input id="bamt" type="number" inputmode="decimal" min="0" placeholder="Monthly budget ₹" aria-label="Monthly budget"><button type="button" id="bsave" style="width:auto">Save</button></div></div>
 <div class="c"><b>Balances</b><div class="bal" id="bal2"></div><details><summary>Set opening balances</summary><small>Start tracking from</small><input id="of" type="date" aria-label="Start date"><small>Cash on that day</small><input id="oc" type="number" inputmode="decimal" step="0.01" placeholder="Cash ₹" aria-label="Opening cash"><small>Bank on that day</small><input id="ob" type="number" inputmode="decimal" step="0.01" placeholder="Bank ₹" aria-label="Opening bank"><button id="sv" disabled>Save</button><small id="msg4"></small></details></div>
 <form class="c" id="f"><div class="r"><input id="amt" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="Amount ₹" required><input id="date" type="date" required></div>
 <input id="note" placeholder="What was it for?"><small id="hint" style="display:block"></small><select id="cat" aria-label="Category"></select>
@@ -300,7 +299,8 @@ html.onmap #v5 #mapbox{background:transparent;border-color:transparent;box-shado
 <input type="file" id="sf" accept=".pdf,.csv,.xls,.xlsx" aria-label="Bank statement file"><input type="password" id="spw" placeholder="PDF password, if any" autocomplete="off"><button type="button" id="sread">Read statement</button><small id="smsg" role="status"></small><div id="srev"></div><details><summary>Upload history</summary><div id="ups"></div></details></div>
 <details class="c fold"><summary>My categories</summary><div id="mycats"></div></details>
 <div class="c"><b>Paste from Notes</b><br><small>Example: auto 60</small><textarea id="paste" rows="4" aria-label="Lines from Notes"></textarea><button id="imp" disabled>Add all lines</button><small id="msg3"></small></div>
-<details class="c fold"><summary>By category</summary><div id="cats"></div></details><details class="c fold"><summary>Entries</summary><div id="list"></div></details>
+<div class="c"><b>Pocket money budget</b><div id="bud" style="margin-top:6px"></div><div class="r"><input id="bamt" type="number" inputmode="decimal" min="0" placeholder="Monthly budget ₹" aria-label="Monthly budget"><button type="button" id="bsave" style="width:auto">Save</button></div></div>
+<details class="c fold"><summary>Entries</summary><div id="list"></div></details>
 <div class="c" style="font-size:13px">
  <b>Private on this device</b><br><small>Your entries are saved in this browser on this device, not uploaded to an account. Export a backup regularly.</small>
  <div class="r" style="margin-top:8px"><button type="button" id="backup">Export backup</button><button type="button" id="restore">Import backup</button></div>
@@ -389,7 +389,6 @@ function draw(){
  const sum=a=>a.reduce((s,r)=>s+r.a-(r.less||0),0);
  $("tot").textContent=money(sum(spend));$("today").textContent=money(sum(spend.filter(r=>r.d==today)));
  $("split").textContent="Cash "+money(sum(spend.filter(r=>r.mode=="Cash")))+" · Bank "+money(sum(spend.filter(r=>r.mode=="Bank")));
- $("cats").replaceChildren(...C.map(c=>[c,sum(spend.filter(r=>r.c==c))]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).map(([c,v],i,a)=>bar(c,v,a[0][1])));
  const row=(r,pre)=>{
   // Details are built only when a row is opened, so long lists stay quick.
   const details=()=>{
@@ -640,7 +639,7 @@ function drawCash(all){
      save(s=>{s[i].how="Pending";s[i].links.push({ref,amt:r2(amt)})})}catch(_){fail2()}};
    d.append(el("small","Date for a new entry"),on,sel);if(left>0)d.append(skip)});
   billBox(d,b);
-  x.setAttribute("aria-label","Delete split");x.onclick=()=>{if(x.textContent=="✕")x.textContent="Delete split?";else col.doc(b.id).delete().then(()=>dropFile(b.id).catch(()=>{})).catch(()=>$("msg2").textContent="Couldn’t delete. Try again.")};
+  x.setAttribute("aria-label","Delete split");x.onclick=()=>{if(x.textContent=="✕")x.textContent="Delete split?";else col.doc(b.id).delete().catch(()=>$("msg2").textContent="Couldn’t delete. Try again.")};
   d.append(x);return d}));
  if(a.length){const t=el("div",null,"e sfall");t.append(el("b","All splits"),splitBox(a));$("recs").prepend(t)}
  else $("recs").append(el("div","No splits yet.","e"));
@@ -977,7 +976,7 @@ function fileStore(mode,run){return new Promise((ok,no)=>{const q=indexedDB.open
 function putFile(id,blob){return fileStore("readwrite",s=>s.put(blob,id))}
 function getFile(id){return fileStore("readonly",s=>s.get(id))}
 function dropFile(id){return fileStore("readwrite",s=>s.delete(id))}
-async function allFiles(){const out={};for(const id of await fileStore("readonly",s=>s.getAllKeys())){if(!store[id])continue;const b=await getFile(id);
+async function allFiles(){const out={};for(const id of await fileStore("readonly",s=>s.getAllKeys())){if(!store[id]&&!Object.values(store).some(v=>v.k==10&&v.files.includes(id)))continue;const b=await getFile(id);
  out[id]=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)})}return out}
 // Photos are scaled down before saving. PDFs are kept as they are.
 async function shrink(file){
@@ -1006,7 +1005,7 @@ function billBox(d,b){
  if(b.file){const v=el("button","📎 View bill");v.type="button";v.onclick=()=>viewFile(b.id);row.append(v)}
  i.type="file";i.accept="image/*,application/pdf";i.hidden=true;i.setAttribute("aria-label","Attach bill to "+b.who);
  add.type="button";add.onclick=()=>i.click();
- i.onchange=async()=>{if(!i.files[0])return;add.disabled=true;add.textContent="Saving…";try{await putFile(b.id,await shrink(i.files[0]));await col.doc(b.id).update({file:true})}catch(_){say();add.disabled=false;add.textContent="Try again"}};
+ i.onchange=async()=>{if(!i.files[0])return;add.disabled=true;add.textContent="Saving…";try{await keepOld(b.id);await putFile(b.id,await shrink(i.files[0]));await col.doc(b.id).update({file:true})}catch(_){say();add.disabled=false;add.textContent="Try again"}};
  row.append(add);d.append(row,i);
 }
 
@@ -1409,7 +1408,7 @@ function review(found){
    // an older statement moves the start date back only if it runs right up to the current opening balance
    const joins=had&&first<o.from&&!o.cash&&Math.abs(found.reduce((s,r)=>r.d<o.from?s+(r.dir=="in"?r.a:-r.a):s,found.opening)-o.bank)<.01;
    if(!had||joins||first.slice(0,7)==o.from.slice(0,7)&&first>=o.from&&!entries().some(r=>r.mode=="Bank"&&r.d>=o.from&&r.d<first))store.opening={k:2,cash:o.cash,bank:found.opening,from:had&&!joins?o.from:first}}
-  try{$("mon").value=pick.map(r=>r.d).sort().at(-1).slice(0,7);persist();show(snapshot());$("srev").replaceChildren();$("smsg").textContent=pick.length+" entries added."}catch(_){$("smsg").textContent="Couldn’t save. Storage may be full."}};
+  try{$("mon").value=pick.map(r=>r.d).sort().at(-1).slice(0,7);persist();show(snapshot());askBills(pick.map((r,i)=>"e"+t+"-b"+i+":"));$("srev").replaceChildren();$("smsg").textContent=pick.length+" entries added."}catch(_){$("smsg").textContent="Couldn’t save. Storage may be full."}};
  $("srev").replaceChildren(...list,save);
 }
 function x_k(r){return r.k||!r.d}
@@ -1463,4 +1462,79 @@ let chosen=false;try{chosen=localStorage.getItem("ryt-tilt")=="1"}catch(e){}
 if(chosen){const first=()=>{if(tab.hidden)return;removeEventListener("click",first);ask()};addEventListener("click",first)}
 })();
 </script>
+<script>
+// ---------- bills: required for expenses, kept in an archive ----------
+const NO_BILL=["Cash Withdrawal","Cash Deposit","Savings & Investment"];
+const needsBill=r=>r&&r.dir=="out"&&!NO_BILL.includes(r.c)&&r.n!="Reconciliation adjustment";
+const billRecs=()=>Object.entries(store).filter(([,v])=>v.k==10).map(([id,v])=>({id,...v}));
+const coveredSet=()=>new Set(billRecs().filter(b=>b.files.length||b.reason).map(b=>b.ref));
+const covered=ref=>coveredSet().has(ref);
+const entryMap=()=>new Map(stored().map(x=>[x.id+":"+(x.i??""),x.row]));
+const entryAt=ref=>stored().find(x=>x.id+":"+(x.i??"")==ref)?.row;
+const saveStore=()=>localStorage.setItem(STORE_KEY,JSON.stringify(store));
+// Split bills join the archive too, so they stay after a split is deleted.
+function adopt(){let n=0;for(const [id,v] of Object.entries(store))if(v.k==1&&v.file&&!store["x_"+id]){
+ store["x_"+id]={k:10,ref:v.ref,d:v.d,n:v.who,a:v.total,split:true,files:[id],reason:""};n++}
+ if(n)saveStore()}
+// Replacing a split bill keeps the earlier one.
+async function keepOld(id){const old=await getFile(id),rec=store["x_"+id];if(!old||!rec)return;const f="f"+Date.now();await putFile(f,old);rec.files.push(f);saveStore()}
+
+const dlg=el("dialog");dlg.id="billask";document.body.append(dlg);
+dlg.addEventListener("cancel",e=>e.preventDefault());
+let queue=[],askTimer;
+function askBills(refs){const rows=entryMap(),done=coveredSet(),seen=new Set(queue);for(const ref of refs)if(needsBill(rows.get(ref))&&!done.has(ref)&&!seen.has(ref)){seen.add(ref);queue.push(ref)}clearTimeout(askTimer);askTimer=setTimeout(nextBill,60)}
+function nextBill(){
+ if(dlg.open)return;
+ if(!queue.length)return;
+ const rows=entryMap(),done=coveredSet();while(queue.length&&(!rows.get(queue[0])||done.has(queue[0])))queue.shift();
+ if(!queue.length)return;
+ const ref=queue[0],r=entryAt(ref),file=el("input"),why=el("input"),msg=el("small"),ok=el("button","Save"),later=el("button","Do these later");
+ file.type="file";file.accept="image/*,application/pdf";file.setAttribute("aria-label","Bill photo or PDF");
+ why.placeholder="No bill? Write the reason";why.setAttribute("aria-label","Reason for no bill");why.maxLength=200;
+ ok.type=later.type="button";msg.setAttribute("role","alert");
+ ok.onclick=async()=>{const f=file.files[0],reason=why.value.trim();
+  if(!f&&reason.length<3){msg.textContent="Attach the bill or write why there isn’t one.";return}
+  ok.disabled=true;
+  try{const files=[];if(f){const id="f"+Date.now();await putFile(id,await shrink(f));files.push(id)}
+   store["x_"+ref]={k:10,ref,d:r.d,n:r.n||r.c,a:r.a,files,reason:f?"":reason};persist();queue.shift();dlg.close();nextBill()}
+  catch(_){msg.textContent="Couldn’t save. Storage may be full.";ok.disabled=false}};
+ later.onclick=()=>{queue=[];dlg.close()};
+ dlg.replaceChildren(el("b","Attach the bill"),el("div",dm(r.d)+" · "+(r.n||r.c)+" · "+money(r.a)),file,why,msg,ok);
+ if(queue.length>1)dlg.append(later);
+ dlg.showModal();
+}
+
+// Ask after any new expense, and after a split saved without a bill.
+const baseDoc=col.doc;
+col.doc=id=>{const d=baseDoc(id),set=d.set;d.set=async data=>{const fresh=!store[id];await set(data);
+ if(!fresh)return;
+ if(id[0]=="e")setTimeout(()=>askBills([id+":"]));
+ else if(data.k==1&&!data.file)setTimeout(()=>askBills([data.ref]))};return d};
+
+const box=el("details",null,"c fold"),title=el("summary","Bills archive"),find=el("input"),only=el("select"),list=el("div");
+find.type="search";find.placeholder="Search by name, date or amount";find.setAttribute("aria-label","Search bills");
+only.setAttribute("aria-label","Show bills");
+for(const [v,t] of [["","All"],["p","Pending"],["f","With bill"],["r","No bill, reason given"]])only.add(new Option(t,v));
+box.append(title,find,only,list);$("v4").append(box);
+function drawBills(){
+ const recs=billRecs(),done=coveredSet(),pend=stored().map(x=>({ref:x.id+":"+(x.i??""),...x.row,pending:true})).filter(r=>needsBill(r)&&!done.has(r.ref));
+ title.textContent="Bills archive"+(pend.length?" · "+pend.length+" pending":"");
+ if(!box.open)return;
+ const q=find.value.trim().toLowerCase(),t=only.value;
+ const rows=[...pend,...recs].filter(b=>(!t||(t=="p"?b.pending:t=="f"?b.files?.length:b.reason))&&(!q||[b.n,b.c,b.d,b.a,b.reason].join(" ").toLowerCase().includes(q))).sort((a,b)=>b.d.localeCompare(a.d));
+ list.replaceChildren(...rows.slice(0,100).map(b=>{const e=el("div",null,"e");
+  e.append(pair((b.split?"Split · ":"")+(b.n||b.c),money(b.a)),el("small",dm(b.d)+"/"+b.d.slice(2,4)+(b.pending?" · Bill pending":b.reason?" · No bill: "+b.reason:"")));
+  const act=el("div",null,"r billrow");
+  if(b.pending){const x=el("button","Add bill or reason");x.type="button";x.onclick=()=>{queue=[b.ref];nextBill()};act.append(x)}
+  else b.files.forEach((f,i)=>{const x=el("button",i?"Earlier bill "+i:"View bill");x.type="button";x.onclick=()=>viewFile(f);act.append(x)});
+  e.append(act);return e}));
+ if(!rows.length)list.append(el("div","No bills to show.","e"));
+ else if(rows.length>100)list.append(el("small","Showing the latest 100. Search to find older ones."));
+}
+find.oninput=only.onchange=box.ontoggle=drawBills;
+col.onSnapshot(()=>{adopt();drawBills()});
+</script>
+<style>#billask{box-sizing:border-box;width:min(92vw,380px);border:1px solid #8886;border-radius:18px;padding:18px;background:#fff;color:#000}
+#billask>*{display:block;width:100%;box-sizing:border-box;margin:0 0 10px}#billask::backdrop{background:#000a}
+@media(prefers-color-scheme:dark){#billask{background:#1c1c1c;color:#fff}}</style>
 </body></html>

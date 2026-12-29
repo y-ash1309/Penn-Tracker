@@ -60,7 +60,10 @@ input::-webkit-date-and-time-value{text-align:left}
 input[type=checkbox]{width:22px;height:22px;flex:none;margin:0}
 .e select{font-size:16px;max-width:100%;padding:8px}
 #srev .e>select{width:calc(50% - 4px);margin-right:4px}
-.r>*{min-width:0}
+.r>*{min-width:0;overflow-wrap:anywhere}
+.r>span+span:last-child{flex:none;max-width:58%;text-align:right}
+small,summary,.t{min-width:0;overflow-wrap:anywhere}
+#ups,#ups *{min-width:0;overflow-wrap:anywhere}
 /* glass look */
 :root{--glass:#ffffff94;--edge:#ffffffd9;--shade:0 8px 24px #1f4e7821,inset 0 1px 0 #ffffffb3}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){--glass:#232b3491;--edge:#ffffff26;--shade:0 8px 24px #0006,inset 0 1px 0 #ffffff1f}}
@@ -713,7 +716,8 @@ $("kf").onsubmit=async e=>{e.preventDefault();const say=t=>$("kmsg").textContent
  try{await col.doc("k"+Date.now()).set({k:7,d:$("kd").value,n:$("kn").value.trim(),amt:r2(+$("ka").value),c:$("kc").value,repeat:$("kr").value=="m",paid:{}});calMonth=$("kd").value.slice(0,7);$("kn").value=$("ka").value="";say("Saved");draw()}catch(_){say("Couldn’t save. Try again.")}};
 recall("note","cat","hint");recall("hn","hc","hhint");
 $("f").addEventListener("submit",()=>$("hint").textContent="");$("h").addEventListener("submit",()=>$("hhint").textContent="");
-$("q").oninput=$("fm").onchange=$("fd").onchange=$("fc").onchange=()=>draw();
+let findTimer;$("q").oninput=()=>{clearTimeout(findTimer);findTimer=setTimeout(draw,200)};
+$("fm").onchange=$("fd").onchange=$("fc").onchange=()=>draw();
 $("rc").oninput=$("rb").oninput=()=>drawRecon();
 $("radj").onclick=async()=>{const b=$("radj");if(!b.dataset.sure){b.dataset.sure=1;b.textContent="Tap again to confirm";return}
  const off=gaps().filter(x=>x.gap),t=Date.now();b.disabled=true;
@@ -735,7 +739,8 @@ setTimeout(async()=>{if(loaded)return;status(col?"Still loading your data…":"S
  if(col)try{show(await col.get())}catch(x){status("Couldn’t load: "+why(x))}},10000);
 // Standalone storage: entries stay in this browser on this iPhone.
 const STORE_KEY="daily-expense-tracker-v1";
-const readStore=()=>{try{return JSON.parse(localStorage.getItem(STORE_KEY)||"{}")}catch(_){return {}}};
+let damaged=false;
+const readStore=()=>{const raw=localStorage.getItem(STORE_KEY);try{return JSON.parse(raw||"{}")||{}}catch(_){damaged=true;try{localStorage.setItem(STORE_KEY+"-damaged-"+Date.now(),raw)}catch(e){}return {}}};
 let store=readStore(), listeners=[];
 const persist=()=>{localStorage.setItem(STORE_KEY,JSON.stringify(store));listeners.forEach(fn=>fn(snapshot()))};
 const snapshot=()=>({docs:Object.entries(store).map(([id,data])=>({id,data:()=>({...data})}))});
@@ -743,17 +748,39 @@ col={
  get:async()=>snapshot(),
  onSnapshot:(fn)=>{listeners.push(fn);fn(snapshot());return()=>{listeners=listeners.filter(x=>x!==fn)}},
  doc:(id)=>({
-  set:async(data)=>{store[id]={...data};persist()},
-  update:async(data)=>{if(!store[id])throw Error("Entry not found");store[id]={...store[id],...data};persist()},
-  delete:async()=>{const v=store[id];if(v&&!v.k&&v.d&&(v.bk||v.mode=="Bank"))store.gone={k:9,list:[...(store.gone?.list||[]),v.d+(v.bk||v.dir)+v.a]};delete store[id];persist()}
+  set:async(data)=>keepOrUndo(()=>{store[id]={...data}}),
+  update:async(data)=>{if(!store[id])throw Error("Entry not found");keepOrUndo(()=>{store[id]={...store[id],...data}})},
+  delete:async()=>keepOrUndo(()=>{const v=store[id];if(v&&!v.k&&v.d&&(v.bk||v.mode=="Bank"))store.gone={k:9,list:[...(store.gone?.list||[]),v.d+(v.bk||v.dir)+v.a]};delete store[id]})
  })
 };
+function keepOrUndo(change){const before={...store};change();try{persist()}catch(e){store=before;throw e}}
+// The old reader saved the running balance as the amount and left "200.0 DR …" in the name: put the real amount back
+function repairMisread(s){
+ const BAD=/^(?:\d{4,} )?([\d,]*\.\d) (DR|CR)\b\s*/i,SUB=/^CR\s{2,}|^CR\s+(?:[\d,]+\.\d\s+)?(?=IOAP)/;
+ const clean=n=>{const t={n};tidy(t,n.replace(/\s*\*{3}.*$/,""));return t.n.slice(0,80)};
+ let fixed=0,oldest=null;
+ for(const [id,v] of Object.entries(s)){
+  if(!v||!v.bk||!v.n)continue;
+  const m=v.n.match(BAD);
+  if(!m){if(SUB.test(v.n))v.n=clean(v.n.replace(SUB,""));continue}
+  const amt=Math.abs(parseFloat(m[1].replace(/,/g,""))),dir=m[2].toUpperCase()=="CR"?"in":"out",row=+(id.match(/-b(\d+)$/)?.[1]??-1);
+  if(!amt)continue;
+  if(!oldest||v.d<oldest.d||v.d==oldest.d&&row>oldest.row)oldest={d:v.d,row,open:Math.round((v.a+(dir=="in"?-amt:amt))*100)/100};
+  v.a=amt;v.bk=dir;if(v.c!="Cash Deposit")v.dir=dir;v.n=clean(v.n.slice(m[0].length));fixed++}
+ if(fixed&&!s.opening)s.opening={k:2,cash:0,bank:oldest.open,from:oldest.d};
+ return fixed;
+}
+let repaired=0;
+{const before=JSON.stringify(store);repaired=repairMisread(store);
+ if(repaired)try{localStorage.setItem(STORE_KEY+"-before-repair",before);persist()}catch(_){store=JSON.parse(before);repaired=0}}
 for(const v of Object.values(store)){if(v.n&&!v.bk&&v.mode=="Cash"&&v.c=="Cash Deposit"&&/CDM\d|S5NL\d|^(csh|cash) ?dep/i.test(v.n))v.bk="in";
  if(v.mode!="Bank"||!v.n)continue;
  if(v.dir=="in"&&/CDM\d|S5NL\d|^(csh|cash) ?dep/i.test(v.n))Object.assign(v,{c:"Cash Deposit",mode:"Cash",dir:"out",bk:"in"});
  else if(v.c=="Cash Withdrawal"&&/\bpos\b/i.test(v.n))v.c="Uncategorised"}
 try{col.onSnapshot(show);}
 catch(x){status("Couldn’t load saved entries: "+why(x))}
+if(repaired)status("Corrected "+repaired+" amounts from your earlier statement import. Upload that statement again to add any lines it missed.");
+if(damaged)status("Saved entries couldn’t be read. A copy was kept on this device. Restore your latest backup.");
 $("backup").onclick=async()=>{
  let files={};try{files=await allFiles()}catch(_){}
  const url=URL.createObjectURL(new Blob([JSON.stringify({app:"Daily Expense Tracker",version:1,entries:store,files},null,2)],{type:"application/json"}));
@@ -765,11 +792,11 @@ $("restore").onclick=()=>$("backupfile").click();
 $("backupfile").onchange=async e=>{
  const file=e.target.files[0];if(!file)return;
  try{const data=JSON.parse(await file.text()),entries=data.entries||data;
-  if(!entries||typeof entries!=="object"||Array.isArray(entries))throw Error("Invalid backup");
+  if(!entries||typeof entries!=="object"||Array.isArray(entries)||!Object.values(entries).every(v=>v&&typeof v=="object"&&(v.k||v.rows||(typeof v.d=="string"&&isFinite(v.a)))))throw Error("Invalid backup");
   const ok=el("button","Replace my entries with this backup"),no=el("button","Cancel");
   ok.type=no.type="button";
   ok.onclick=async()=>{try{for(const [id,u] of Object.entries(data.files||{}))try{await putFile(id,await (await fetch(u)).blob())}catch(_){}
-   store=entries;persist();show(snapshot());$("backupmsg").textContent="Backup restored."}catch(_){$("backupmsg").textContent="Couldn’t restore this backup."}};
+   repairMisread(entries);store=entries;persist();show(snapshot());$("backupmsg").textContent="Backup restored."}catch(_){$("backupmsg").textContent="Couldn’t restore this backup."}};
   no.onclick=()=>$("backupmsg").textContent="";
   $("backupmsg").replaceChildren(ok,no);
  }catch(_){$("backupmsg").textContent="Could not read this backup file."}
@@ -1289,11 +1316,15 @@ function rename(a,b){
 const EXTRA=[["Cash Withdrawal",/^(?!.*\bpos\b).*(\batm\b|\batw\b|\bnwd\b|cash ?w(ith)?dr)/i],["Interest",/\bint(erest)?\b\.? ?(pd|paid|cr|credit)|\binterest\b/i],["Salary",/salary|\bsal\b/i],["Savings & Investment",/\bsip\b|gullak|mutual|zerodha|groww|\bppf\b|\brd\b|\bfd\b/i],["EMI & Loans",/\bemi\b|loan/i],["Insurance",/insurance|\blic\b|premium/i],["Education",/school|college|tuition|course|fees? ?payment/i],["Personal Care",/salon|spa\b|parlour|nykaa/i],["Bank Charges",/atm ?card ?amc|charges?\b|\bchrg|penalty|\bgst\b|annual fee/i]];
 function payee(n){const p=n.split(/[\/\-|@]+/).map(x=>x.trim()).find(x=>/[a-z]{3}/i.test(x)&&!/^(upi|imps|neft|rtgs|pos|ach|p2a|p2m|p2p|dr|cr|to|by|transfer|mmt|bil|nach)$/i.test(x));return (p||n).toLowerCase().slice(0,30)}
 // The category used most for this party before, going the same way. A tie goes to the latest one.
+// past entries grouped by payee; built once and reused while a statement is read
+let past=null;
 function fromHistory(p,dir){
  if(!p)return null;const n={};let best=null;
- for(const r of entries().sort((a,b)=>b.d.localeCompare(a.d))){
-  if(r.dir!=dir||!r.c||r.c=="Uncategorised"||kept(r.c)||r.n=="Reconciliation adjustment"||party(r.n)!=p)continue;
-  n[r.c]=(n[r.c]||0)+1}
+ if(!past){past=new Map();queueMicrotask(()=>past=null);
+  for(const r of entries().sort((a,b)=>b.d.localeCompare(a.d))){
+   if(!r.c||r.c=="Uncategorised"||kept(r.c)||r.n=="Reconciliation adjustment")continue;
+   const k=r.dir+"|"+party(r.n);past.has(k)?past.get(k).push(r):past.set(k,[r])}}
+ for(const r of past.get(dir+"|"+p)||[])n[r.c]=(n[r.c]||0)+1;
  for(const c in n)if(!best||n[c]>n[best])best=c;
  return best&&{c:best,times:n[best]};
 }
@@ -1305,7 +1336,7 @@ function guess(n,dir,who){
  return dir=="in"?"Money Received":"Uncategorised";
 }
 const MON="janfebmaraprmayjunjulaugsepoctnovdec";
-const DATE=/^\s*(\d{4}-\d\d-\d\d|\d{1,2}[\/\-. ](?:\d{1,2}|[A-Za-z]{3,9})[\/\-. ,]+\d{2,4})/;
+const DATE=/^\s*(\d{4}-\d\d-\d\d|\d{1,2}[\/\-. ](?:\d{1,2}|[A-Za-z]{3,9})[\/\-. ,]+\d{2,4})(?![.,]?\d)/;
 function iso(v){
  const t=String(v??"").match(DATE);if(!t)return null;
  let p=t[1].split(/[\/\-. ,]+/);if(p[0].length==4)p.reverse();
@@ -1318,49 +1349,56 @@ function fromSheet(rows){
  let h,out=[];
  for(const r of rows){
   const l=r.map(x=>String(x??"").toLowerCase().trim()),f=re=>l.findIndex(x=>re.test(x));
-  if(!h){const c={d:f(/date/),n:f(/narration|description|particular|remark|details/),out:f(/debit|withdraw|^dr/),in:f(/credit(?!.*debit)|deposit|^cr/),a:f(/amount/),t:f(/dr ?\/ ?cr|cr ?\/ ?dr|^type/)};if(c.d>=0&&c.n>=0&&(c.out>=0||c.a>=0))h=c;continue}
+  if(!h){const c={d:f(/date/),n:f(/narration|description|particular|remark|details/),out:f(/debit|withdraw|^dr/),in:f(/credit(?!.*debit)|deposit|^cr/),a:f(/amount/),bal:f(/balance/),t:f(/dr ?\/ ?cr|cr ?\/ ?dr|^type/)};if(c.d>=0&&c.n>=0&&(c.out>=0||c.a>=0))h=c;continue}
   const d=iso(r[h.d]);if(!d)continue;
   let a=num(r[h.out]),dir="out";
   if(!a&&h.in>=0){a=num(r[h.in]);dir="in"}
   if(!a&&h.a>=0){a=num(r[h.a]);const m=String(r[h.t]??r[h.a]);dir=/cr/i.test(m)?"in":"out"}
-  if(a)out.push({d,a,dir,n:String(r[h.n]??"").trim()});
+  if(a)out.push({d,a,dir,n:String(r[h.n]??"").trim(),bal:h.bal>=0&&String(r[h.bal]??"").trim()?num(r[h.bal]):null});
  }
  return out;
 }
 async function fromPdf(buf){
  const pdf=await pdfjsLib.getDocument({data:buf,password:$("spw").value,isEvalSupported:false}).promise;
- const out=[];let col={},last=null,prev=null,block=null,opening=null,head="";
+ const out=[],all=[];let col={},last=null,prev=null,block=null,opening=null,head="";
  for(let p=1;p<=pdf.numPages;p++){
   const items=(await (await pdf.getPage(p)).getTextContent()).items.filter(i=>i.str.trim()),lines=[];
   for(const i of items.sort((a,b)=>b.transform[5]-a.transform[5])){let L=lines.at(-1);if(!L||L.y-i.transform[5]>3)lines.push(L={y:i.transform[5],w:[]});L.w.push({s:i.str.trim(),x:i.transform[4],r:i.transform[4]+i.width})}
   for(const L of lines){
-   L.w.sort((a,b)=>a.x-b.x);const text=L.w.map(w=>w.s).join(" ");
+   L.w.sort((a,b)=>a.x-b.x);all.push(L.w);const text=L.w.map(w=>w.s).join(" ");
    const bf=text.match(/^([\d,]+\.\d\d)\s*CR\s+\d+\s+\d+\s/i);if(bf){opening=num(bf[1]);block=null;continue}
    if(/^((WDL|DEP) TFR|POS ATM PURCH)/.test(text)){block=[text];last=null;continue}
    if(/^(ATM WDL|CSH DEP|DEBIT\s+ATM)/.test(text)&&!iso(text)){head=text;block=null;last=null;continue}
    if(block&&!iso(text)){block.push(text);if(/BRANCH$|^Page no/.test(text)||block.length>8)block=null;continue}
    if(/date/i.test(text)&&/debit|withdraw/i.test(text)){for(const w of L.w){if(/debit|withdraw/i.test(w.s))col.out=w.r;if(/credit|deposit/i.test(w.s))col.in=w.r}continue}
    const d=iso(text),nums=L.w.filter(w=>/^-?[\d,]+\.\d\d\s*(cr|dr)?\.?$/i.test(w.s));
-   if(d&&nums.length){
-    const bal=nums.length>1?num(nums.at(-1).s):null,w=nums.length>1?nums.at(-2):nums[0],a=num(w.s);
-    let dir;
-    if(prev!=null&&bal!=null){if(Math.abs(prev-a-bal)<.02)dir="out";else if(Math.abs(prev+a-bal)<.02)dir="in"}
+   // some banks (PNB) print "amount DR/CR balance", often with a single decimal: 400000.0 DR 109983.55
+   const loose=L.w.filter(w=>/^-?[\d,]+\.\d\d?\s*(cr|dr)?\.?$/i.test(w.s));
+   const tagOf=w=>(w.s.match(/\d\s*(cr|dr)\.?$/i)||L.w[L.w.indexOf(w)+1]?.s.match(/^(cr|dr)\.?$/i))?.[1].toLowerCase();
+   const k=loose.findIndex((w,i)=>i<loose.length-1&&tagOf(w));
+   if(d&&(nums.length||k>=0)){
+    const bal=k>=0?num(loose[k+1].s):nums.length>1?num(nums.at(-1).s):null,w=k>=0?loose[k]:nums.length>1?nums.at(-2):nums[0],a=num(w.s);
+    let dir=k>=0?(tagOf(w)=="cr"?"in":"out"):undefined;
+    if(!dir&&prev!=null&&bal!=null){if(Math.abs(prev-a-bal)<.02)dir="out";else if(Math.abs(prev+a-bal)<.02)dir="in"}
     if(!dir&&col.out&&col.in)dir=Math.abs(w.r-col.in)<Math.abs(w.r-col.out)?"in":"out";
     const mark=(w.s+" "+text).match(/\b(cr|dr)\b/i);
     if(!dir&&mark)dir=mark[1].toLowerCase()=="cr"?"in":"out";
     prev=bal;
-    let n=text.replace(DATE,"").replace(DATE,"");for(const x of nums)n=n.replace(x.s,"");
+    let n=text.replace(DATE,"").replace(DATE,"");for(const x of k>=0?[w,loose[k+1]]:nums)n=n.replace(x.s,"");if(k>=0)n=n.replace(/(^|\s)(cr|dr)\.?(?=\s|$)/i," ");
     n=n.replace(/(^|\s)-(?=\s|$)/g," ").trim();if(block)block.push(n);
     n=(head+" "+n).trim();head="";
-    if(a)out.push(last={d,a,dir:dir||"out",check:!dir,n,more:block?2:0,block});else last=null;
+    if(a)out.push(last={d,a,dir:dir||"out",check:!dir,n,more:block?2:0,block,bal,pnb:k>=0});else last=null;
    }else if(/opening balance|brought forward|b\/f/i.test(text)&&nums.length)prev=num(nums.at(-1).s);
    else if(last&&!d&&!nums.length&&last.more<2&&!/page|statement|balance|total/i.test(text)){last.n+=" "+text;last.more++}
    else last=null;
   }
   last=null;
  }
- for(const r of out){if(r.block)tidy(r,r.block.join(" "));delete r.block}
- out.opening=opening;
+ // the oldest line's balance, less that line, is the opening balance
+ const old=out.length&&out[0].d>out.at(-1).d?out.at(-1):out[0];
+ if(opening==null&&old?.pnb)opening=r2(old.bal+(old.dir=="in"?-old.a:old.a));
+ for(const r of out){if(r.block)tidy(r,r.block.join(" "));else if(r.pnb)tidy(r,r.n.replace(/\s*\*{3}.*$/,""));delete r.block;delete r.pnb}
+ out.opening=opening;out.all=all;
  return out;
 }
 function tidy(r,t){
@@ -1369,14 +1407,39 @@ function tidy(r,t){
  if(i>=0&&u.length>4){r.n=u[3].trim();r.q=r.n+" "+u.slice(5).join(" ").replace(/\s/g,"").replace(/navi$/i,"")}
  else{const f=t.split("*");r.n=f[0]=="NEFT"?"NEFT "+f.at(-1).trim():t.trim();r.q=t}
 }
+// every line's balance must follow from the one before it, whichever way the statement is ordered
+function audit(found){
+ const run=list=>{let exp=null,checked=0;const bad=[],flip=[];
+  for(const r of list){const s=r.dir=="in"?r.a:-r.a;if(exp!=null)exp+=s;
+   if(r.bal==null)continue;
+   if(exp!=null){checked++;if(Math.abs(exp-r.bal)>.02){if(r.check&&Math.abs(exp-2*s-r.bal)<=.02)flip.push(r);else bad.push(r)}}
+   exp=r.bal}
+  return {checked,bad,flip}};
+ const a=run(found),b=run([...found].reverse()),best=b.bad.length<a.bad.length||b.bad.length==a.bad.length&&found[0]?.d>found.at(-1)?.d?b:a;
+ for(const r of best.flip){r.dir=r.dir=="in"?"out":"in";r.check=false}
+ return best;
+}
 function review(found){
- const have={};for(const r of Object.values(store).flatMap(x=>x.rows||[x]))if(!x_k(r)&&(r.bk||r.mode=="Bank"||r.c=="Cash Deposit")){const k=r.d+(r.bk||(r.c=="Cash Deposit"&&r.mode=="Cash"?"in":r.dir))+r.a;have[k]=(have[k]||0)+1}
- let dup=0;const rows=found.filter(r=>{const k=r.d+r.dir+r.a;if(have[k]){have[k]--;dup++;return false}return true}).map(r=>({...r,c:guess(r.q||r.n,r.dir,r.n)}));
- const gone=[...(store.gone?.list||[])],typed=Object.values(store).flatMap(x=>x.rows||[x]).filter(r=>!x_k(r)&&!r.bk&&r.mode=="Bank");
+ const sum=audit(found);
+ if(sum.bad.length){
+  document.querySelector("#recon")?.remove();
+  $("smsg").textContent="Import stopped: "+sum.bad.length+" of "+sum.checked+" checked lines don’t match the statement balance, so an amount was misread or a line was skipped. Nothing was added. Try the Excel or CSV download.";
+  return $("srev").replaceChildren(...sum.bad.slice(0,10).map(r=>el("p",dm(r.d)+" · "+String(r.n).slice(0,40)+" · read as "+money(r.a))));
+ }
+ // each entry already in the app can account for one statement line only
+ const mine=Object.entries(store).flatMap(([id,v])=>(v.rows||[v]).map(row=>({id,row,v}))).filter(x=>!x_k(x.row));
+ const banked=r=>r.bk||r.mode=="Bank"||r.c=="Cash Deposit",side=r=>r.bk||(r.c=="Cash Deposit"&&r.mode=="Cash"?"in":r.dir);
+ const used=new Set(),apart=(x,r)=>Math.abs(Date.parse(x.d)-Date.parse(r.d))/864e5;
+ const at=new Map();for(const x of mine){const k=side(x.row)+x.row.a;at.has(k)?at.get(k).push(x):at.set(k,[x])}
+ const take=(r,days,ok)=>{let best;for(const x of at.get(r.dir+r.a)||[])if(!used.has(x)&&apart(x.row,r)<=days&&ok(x.row)&&(!best||apart(x.row,r)<apart(best.row,r)))best=x;if(best)used.add(best);return best};
+ let dup=0;const rows=found.filter(r=>{if(take(r,0,banked)){dup++;return false}return true}).map(r=>({...r,c:guess(r.q||r.n,r.dir,r.n)}));
+ const gone=[...(store.gone?.list||[])],maybe=[];
  for(const r of rows){const g=gone.indexOf(r.d+r.dir+r.a);
   if(g>=0){gone.splice(g,1);r.skip=true;r.why="You deleted this earlier. Tick to add it again.";continue}
-  const i=typed.findIndex(x=>x.dir==r.dir&&x.a==r.a&&Math.abs(Date.parse(x.d)-Date.parse(r.d))==864e5);
-  if(i>=0){r.skip=true;r.why="Looks like your entry of "+dm(typed[i].d)+". Tick only if it is a different payment.";typed.splice(i,1)}}
+  const x=take(r,3,y=>!y.bk&&banked(y))||take(r,1,y=>!y.bk&&!banked(y)&&y.c!="Cash Withdrawal");
+  if(x){const cash=!banked(x.row);r.skip=true;r.why="Looks like your "+(cash?"Cash ":"")+"entry of "+dm(x.row.d)+". Tick only if it is a different payment.";maybe.push({r,x,cash})}}
+ const days=found.map(r=>r.d).sort(),extra=mine.filter(x=>!used.has(x)&&banked(x.row)&&x.row.d>=days[0]&&x.row.d<=days.at(-1)&&x.row.n!="Reconciliation adjustment");
+ compare(rows.filter(r=>!r.skip),extra,maybe);
  const held=rows.filter(r=>r.skip).length;
  $("smsg").textContent=found.length?rows.length+" new entries found"+(dup?", "+dup+" already saved (skipped)":"")+"."+(found.opening!=null?" Opening bank balance: "+money(found.opening)+".":""):"No transactions found. Try the Excel or CSV download from your bank.";
  const first=found.map(r=>r.d).sort()[0],o0=opening();
@@ -1385,6 +1448,8 @@ function review(found){
   if(Math.abs(had-found.opening)>.01)$("smsg").textContent+=" Warning: before "+dm(first)+"/"+first.slice(0,4)+" the app has "+money(had)+" in bank, so some entries may be missing.";
  }
  if(held)$("smsg").textContent+=" "+held+" left unticked for you to check.";
+ if(found.length)$("smsg").textContent+=!sum.checked?" Balances couldn’t be checked, so compare the amounts with your statement.":sum.checked<found.length-1?" Only "+sum.checked+" of "+found.length+" lines could be checked against balances.":" Amounts match the statement balances.";
+ if(rows.some(x=>x.check))$("smsg").textContent+=" Check money in or out on the marked line.";
  if(found.opening!=null&&store.opening&&first<o0.from)$("smsg").textContent+=" This is older than your start date ("+o0.from+"). If balances leave it out, change the start date under Set opening balances.";
  if(!rows.length)return $("srev").replaceChildren();
  const added=[],sels=[];
@@ -1413,13 +1478,142 @@ function review(found){
   try{$("mon").value=pick.map(r=>r.d).sort().at(-1).slice(0,7);persist();show(snapshot());askBills(pick.map((r,i)=>"e"+t+"-b"+i+":"));$("srev").replaceChildren();$("smsg").textContent=pick.length+" entries added."}catch(_){$("smsg").textContent="Couldn’t save. Storage may be full."}};
  $("srev").replaceChildren(...list,save);
 }
+// ---- layout-independent reading: the running balance shows which numbers are which ----
+const MONEY=/^-?(\d[\d,]*)?\.\d{1,2}(cr|dr)?\.?$/i,SKIPLINE=/opening balance|closing balance|brought forward|carried forward|statement (of|from|period|date)/i;
+const amountOf=s=>Math.abs(parseFloat(s.replace(/,|cr\.?$|dr\.?$/gi,"")))||0;
+function pdfLines(L){
+ const out=[];let last=null;
+ for(const l of L){
+  const words=l.flatMap(w=>w.s.split(/\s+/).map((s,i)=>({s,x:w.x+i*.01}))),text=words.map(w=>w.s).join(" ").replace(/^\d{1,5}\s+(?=\d{1,2}[\/\-. ])/,""),d=iso(text),nums=[];
+  words.forEach((w,i)=>{if(MONEY.test(w.s))nums.push({v:amountOf(w.s),x:w.x,raw:w.s,tag:(w.s.match(/(cr|dr)\.?$/i)||words[i+1]?.s.match(/^\(?(cr|dr)\)?\.?$/i))?.[1].toLowerCase()})});
+  if(/opening balance|brought forward/i.test(text)&&nums.length){const n=nums.at(-1);out.opening=n.tag=="dr"?-n.v:n.v}
+  if(d&&nums.length&&!SKIPLINE.test(text))out.push(last={d,text,nums,more:0});
+  else if(last&&!d&&!nums.length&&last.more<2&&!/page|statement|balance|total/i.test(text)){last.text+=" "+text;last.more++}
+  else last=null}
+ for(const l of out)for(const n of l.nums)n.bv=n.tag=="dr"?-n.v:n.v;
+ return out;
+}
+function sheetLines(rows){
+ const out=[];
+ for(const r of rows){
+  const cells=r.map(x=>String(x??"").trim()),d=cells.map(iso).find(Boolean),nums=[];
+  cells.forEach((s,i)=>{const t=s.replace(/₹|\s|inr/gi,"");if(/^-?\d[\d,]*(\.\d+)?(cr|dr)?\.?$/i.test(t))nums.push({v:amountOf(t),x:i,raw:s,tag:t.match(/(cr|dr)\.?$/i)?.[1].toLowerCase()||(/^-\d/.test(t)?"dr":undefined)})});
+  const words=cells.filter(s=>/[a-z]{2}/i.test(s)&&!iso(s)).sort((a,b)=>b.length-a.length);
+  for(const n of nums)n.bv=n.tag=="dr"?-n.v:n.v;
+  if(/opening balance|brought forward/i.test(cells.join(" "))&&nums.length)out.opening=nums.at(-1).bv;
+  if(d&&nums.length&&!SKIPLINE.test(cells.join(" ")))out.push({d,text:words[0]||"",nums,cells})}
+ return out;
+}
+function nameOf(l,used){
+ let n=l.text;if(!l.cells){n=n.replace(DATE,"").replace(DATE,"");for(const u of used)if(u)n=n.replace(u.raw,"");n=n.replace(/(^|\s)\(?(cr|dr)\)?\.?(?=\s|$)/i," ")}
+ const r={n};tidy(r,n.replace(/\s*\*{3}.*$/,"").trim());return r;
+}
+// lines: oldest first. pick one balance per line so that as many steps as possible add up
+function chain(lines){
+ let prev=lines[0].nums.map((n,j)=>({score:0,j,back:null}));
+ for(let i=1;i<lines.length;i++){
+  const L=lines[i];prev=L.nums.map((bal,j)=>{let best;
+   for(const p of prev){const was=lines[i-1].nums[p.j].bv,diff=Math.abs(bal.bv-was),rose=bal.bv>was;
+    const a=diff>.004?L.nums.findIndex((n,k)=>k!=j&&Math.abs(n.v-diff)<.011&&(!n.tag||(n.tag=="cr")==rose)):-1,same=Math.abs(bal.x-lines[i-1].nums[p.j].x)<(L.cells?.5:30),score=p.score+(a>=0?1:0)+(same?1e-3:0)+j*1e-7;
+    if(!best||score>best.score)best={score,j,a,back:p,up:rose}}
+   return best})}
+ let end=prev.reduce((a,b)=>b.score>a.score?b:a);const steps=[];for(;end;end=end.back)steps.unshift(end);
+ return {steps,hits:steps.filter(s=>s.a>=0).length};
+}
+function byBalance(lines){
+ const start=lines.opening;lines=lines.filter(l=>l.nums.length>1);if(lines.length<3)return null;
+ const up=chain(lines),rev=[...lines].reverse(),down=chain(rev),newest=down.hits>up.hits||down.hits==up.hits&&lines[0].d>lines.at(-1).d,seq=newest?rev:lines,{steps,hits}=newest?down:up;
+ if(hits!=seq.length-1)return null;
+ const xs={in:[],out:[]};steps.forEach((s,i)=>{if(i)xs[s.up?"in":"out"].push(seq[i].nums[s.a].x)});
+ const mean=v=>v.length?v.reduce((a,b)=>a+b,0)/v.length:null,mi=mean(xs.in),mo=mean(xs.out),col=mean([...xs.in,...xs.out]);
+ const found=seq.map((l,i)=>{const s=steps[i],bal=l.nums[s.j];let a,dir,check=false;
+  if(i){a=l.nums[s.a];dir=s.up?"in":"out"}
+  else{a=l.nums.filter((n,k)=>k!=s.j&&n.v).sort((p,q)=>Math.abs(p.x-col)-Math.abs(q.x-col))[0];if(!a)return null;
+   const tag=a.tag;dir=tag?(tag=="cr"?"in":"out"):mi!=null&&mo!=null&&Math.abs(mi-mo)>(l.cells?.5:3)?(Math.abs(a.x-mi)<Math.abs(a.x-mo)?"in":"out"):(check=true,"out");
+   if(start!=null&&Math.abs(Math.abs(bal.bv-start)-a.v)<.011){dir=bal.bv>start?"in":"out";check=false}}
+  return {d:l.d,a:a.v,dir,check,bal:bal.bv,...nameOf(l,[a,bal])}});
+ if(found.includes(null))return null;
+ return finish(newest?found.reverse():found);
+}
+function finish(found){
+ if(!found.length)return found;
+ const old=found[0].d>found.at(-1).d?found.at(-1):found[0];
+ found.opening=old.bal!=null&&!old.check?r2(old.bal+(old.dir=="in"?-old.a:old.a)):null;return found;
+}
+// columns the person picked; PDF lines count numbers from the end of the line
+function byChoice(lines,p){
+ const found=[];
+ for(const l of lines){
+  let out,inn,bal,d=l.d,text=null;
+  if(l.cells){const at=i=>l.nums.find(n=>n.x==i);out=at(p.out);inn=p.in==p.out?null:at(p.in);bal=at(p.bal);d=iso(l.cells[p.d]);text=l.cells[p.n]}
+  else{out=l.nums.at(-p.out);bal=p.bal?l.nums.at(-p.bal):null;if(out===bal)continue}
+  const a=out?.v?out:inn?.v?inn:null;if(!a||!d)continue;
+  let dir=a===inn?"in":"out",check=false;
+  if(!l.cells||p.in==p.out){if(a.tag)dir=a.tag=="cr"?"in":"out";else check=true}
+  found.push({d,a:a.v,dir,check,bal:bal?bal.bv:null,...(text==null?nameOf(l,[a,bal]):{n:text})})}
+ // where nothing says in or out, the balance does
+ if(found.length>1){const newest=found[0].d>found.at(-1).d,seq=newest?[...found].reverse():found;
+  seq.forEach((r,i)=>{const was=seq[i-1]?.bal;if(r.check&&was!=null&&r.bal!=null){r.dir=r.bal>was?"in":"out";r.check=false}})}
+ return finish(found);
+}
+const passes=f=>{if(f.length<2)return false;const a=audit(f.map(r=>({...r})));return !a.bad.length&&a.checked>=f.length-1};
+function readSmart(plain,lines,sig){
+ const saved=store.layouts?.map?.[sig];let found=plain;
+ if(saved&&passes(byChoice(lines,saved)))found=byChoice(lines,saved);
+ else{const g=byBalance(lines),same=()=>plain.length==g.length&&plain.every((r,i)=>r.d==g[i].d&&r.a==g[i].a&&r.dir==g[i].dir);
+  if(g&&g.length>=plain.length&&passes(g)&&!(passes(plain)&&same()))found=g}
+ review(found);
+ if(passes(found)||!lines.length)return;
+ // there is a running balance but the lines don't add up to it: stop rather than guess
+ const two=lines.filter(l=>l.nums.length>1);
+ if(two.length>3&&Math.max(chain(two).hits,chain([...two].reverse()).hits)>=.5*(two.length-1)){
+  document.querySelector("#recon")?.remove();
+  if(!audit(found.map(r=>({...r}))).bad.length){$("srev").replaceChildren();$("smsg").textContent="Import stopped: the statement balances don’t add up, so a line was misread or skipped. Nothing was added. Try the Excel or CSV download."}}
+ offerColumns(lines,sig);
+}
+function offerColumns(lines,sig){
+ const open=el("button","Choose columns yourself");open.type="button";$("srev").append(open);
+ open.onclick=()=>{
+  const sheet=!!lines[0].cells,sample=lines.slice(0,3),box=el("div",null,"e"),picks={};
+  box.append(el("b","Which is which?"),...sample.map(l=>el("small",sheet?l.cells.filter(Boolean).join(" | "):l.text.slice(0,140))));
+  const choose=(key,label,opts,def)=>{const s=el("select");for(const[v,t]of opts)s.add(new Option(t,v));s.value=def;picks[key]=s;box.append(el("small",label),s)};
+  if(sheet){const n=Math.max(...lines.map(l=>l.cells.length)),cols=[...Array(n).keys()].map(i=>[i,"Column "+(i+1)+": "+String(sample.map(l=>l.cells[i]).find(Boolean)||"(blank)").slice(0,24)]);
+   choose("d","Date",cols,0);choose("n","Description",cols,1);choose("out","Money out (or the only amount)",cols,2);choose("in","Money in (same as above if one column)",cols,Math.min(3,n-1));choose("bal","Balance",[[-1,"No balance column"],...cols],n-1)}
+  else{const ex=sample.find(l=>l.nums.length>1)||sample[0],nth=ex.nums.map((_,i)=>[i+1,(i?"Number "+(i+1)+" from the end: ":"Last number: ")+ex.nums.at(-i-1).raw]);
+   choose("out","Amount",nth,Math.min(2,nth.length));choose("bal","Balance",[[0,"No balance shown"],...nth],nth.length>1?1:0)}
+  const go=el("button","Read with these columns");go.type="button";box.append(go);
+  go.onclick=()=>{const p={};for(const k in picks)p[k]=+picks[k].value;const found=byChoice(lines,p);
+   review(found);
+   if(passes(found)){const before={...store};store.layouts={k:9,map:{...store.layouts?.map,[sig]:p}};try{persist()}catch(_){store=before}}
+   else offerColumns(lines,sig)};
+  open.replaceWith(box)};
+}
 function x_k(r){return r.k||!r.d}
+// pop-up listing where the statement and the app differ
+function compare(missing,extra,maybe){
+ document.querySelector("#recon")?.remove();
+ if(!missing.length&&!extra.length&&!maybe.length)return;
+ const box=el("dialog");box.id="recon";box.append(el("b","Statement check"));
+ const line=r=>dm(r.d)+" · "+String(r.n||r.c).slice(0,40)+" · "+(r.dir=="in"?"+":"")+money(r.a);
+ const part=(title,note,items)=>{if(items.length)box.append(el("h3",title+" ("+items.length+")"),el("small",note),...items.slice(0,50),...(items.length>50?[el("small","…and "+(items.length-50)+" more.")]:[]))};
+ part("In your app, not in the statement","Check these for a wrong amount, date or mode, or a double entry.",extra.map(x=>el("p",line(x.row))));
+ part("In the statement, not in your app","Ticked in the list below. Tap Add selected entries to save them.",missing.map(r=>el("p",line(r))));
+ part("Possible repeats","Left unticked so they aren’t added twice.",maybe.map(({r,x,cash})=>{const p=el("p",line(r)+" — you entered it on "+dm(x.row.d)+(cash?" as Cash":""));
+  if(cash){const fix=el("button","Change to Bank");fix.type="button";fix.onclick=()=>{const before={...store},v=store[x.id];if(!v)return;
+   if(v.rows){const rs=v.rows.map(y=>y===x.row?{...y,mode:"Bank"}:y);store[x.id]={...v,rows:rs}}else store[x.id]={...v,mode:"Bank"};
+   try{persist();show(snapshot());fix.textContent="Changed to Bank";fix.disabled=true}catch(_){store=before;fix.textContent="Couldn’t save"}};p.append(el("br"),fix)}
+  return p}));
+ const ok=el("button","Close");ok.type="button";ok.onclick=()=>box.remove();box.append(ok);
+ box.onclick=e=>{if(e.target!==box)return;const q=box.getBoundingClientRect();if(e.clientX<q.left||e.clientX>q.right||e.clientY<q.top||e.clientY>q.bottom)box.remove()};
+ box.onclose=()=>box.remove();document.body.append(box);box.showModal();
+}
 $("sread").onclick=async()=>{const f=$("sf").files[0],say=t=>$("smsg").textContent=t;if(!f)return say("Choose a file first.");
  say("Reading…");$("srev").replaceChildren();
  try{const buf=await f.arrayBuffer();
-  if(/\.pdf$/i.test(f.name))review(await fromPdf(buf));
+  if(/\.pdf$/i.test(f.name)){const got=await fromPdf(buf);readSmart(got,pdfLines(got.all),"pdf:"+(got.all[0]||[]).map(w=>w.s).join(" ").replace(/\d/g,"").slice(0,40))}
   else{const wb=/\.csv$/i.test(f.name)?XLSX.read(new TextDecoder().decode(buf),{type:"string",raw:true}):XLSX.read(buf,{cellDates:true});
-   review(fromSheet(XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,dateNF:"dd/mm/yyyy"})))}
+   const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,dateNF:"dd/mm/yyyy"});
+   readSmart(fromSheet(rows),sheetLines(rows),"sheet:"+(rows.find(r=>r.some(c=>/date/i.test(c)))||[]).join("|").toLowerCase().slice(0,80))}
  }catch(x){say(x?.name=="PasswordException"?"Enter the correct PDF password, then tap Read statement.":"Couldn’t read this file.")}
 };
 sync();
@@ -1429,7 +1623,8 @@ $("kc").value="Bills & Utilities";
 // a glass lens that slides to the chosen tab
 (()=>{const bar=document.querySelector(".tabs"),lens=document.createElement("i");lens.id="lens";lens.setAttribute("aria-hidden","true");bar.prepend(lens);
 const move=()=>{const b=bar.querySelector('[aria-pressed="true"]');if(!b||!b.offsetWidth)return;lens.style.width=b.offsetWidth+"px";lens.style.transform="translateX("+b.offsetLeft+"px)"};
-new MutationObserver(move).observe(bar,{subtree:true,attributes:true,attributeFilter:["aria-pressed"]});addEventListener("resize",move);document.fonts.ready.then(move);move()})();
+new MutationObserver(move).observe(bar,{subtree:true,attributes:true,attributeFilter:["aria-pressed"]});addEventListener("resize",move);document.fonts.ready.then(move);move();
+if(window.ResizeObserver){const ro=new ResizeObserver(move);[bar,...bar.querySelectorAll("button")].forEach(x=>ro.observe(x))}})();
 </script>
 <canvas id="bg" aria-hidden="true"></canvas>
 <script>
@@ -1540,9 +1735,9 @@ function drawBills(){
 find.oninput=only.onchange=box.ontoggle=drawBills;
 col.onSnapshot(()=>{adopt();drawBills()});
 </script>
-<style>#billask{box-sizing:border-box;width:min(92vw,380px);border:1px solid #8886;border-radius:18px;padding:18px;background:#fff;color:#000}
-#billask>*{display:block;width:100%;box-sizing:border-box;margin:0 0 10px}#billask{max-height:85dvh;overflow:auto}#billask::backdrop{background:#000a}
-@media(prefers-color-scheme:dark){#billask{background:#1c1c1c;color:#fff}}</style>
+<style>#billask,#recon{box-sizing:border-box;width:min(92vw,380px);border:1px solid #8886;border-radius:18px;padding:18px;background:#fff;color:#000}
+#billask>*,#recon>*{display:block;width:100%;box-sizing:border-box;margin:0 0 10px}#billask{max-height:85dvh;overflow:auto}#billask::backdrop{background:#000a}
+@media(prefers-color-scheme:dark){#billask,#recon{background:#1c1c1c;color:#fff}}</style>
 <script>
 // A tap outside an open window closes it.
 document.addEventListener("click",e=>{const t=e.target;if(!t.isConnected)return;
@@ -1550,6 +1745,12 @@ document.addEventListener("click",e=>{const t=e.target;if(!t.isConnected)return;
  if(!$("tf").hidden&&!$("tf").contains(t)&&!t.closest("#qtr,dialog,#viewer"))$("tf").hidden=true;
  for(const b of document.querySelectorAll(".newcat"))b.cancel(t);
  if(mapSel&&!t.closest("#minfo,.node,dialog,#viewer")){mapSel="";paintMap(false)}
+ // open folds close too; the tapped item stays where it was on screen
+ if(t==$("viewer")||t==$("vbody"))closeViewer();
+ else if(e.isTrusted&&!t.closest("dialog,#viewer,#note2")){
+  const shut=[...document.querySelectorAll("details[open]")].filter(d=>!d.contains(t));
+  if(shut.length){const y=t.getBoundingClientRect().top;for(const d of shut)d.open=false;
+   const by=t.getBoundingClientRect().top-y;if(t.getClientRects().length&&by)scrollBy(0,by)}}
 },true);
 </script>
 <style>@media(hover:none){body>*{cursor:pointer}}</style>

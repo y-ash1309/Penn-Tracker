@@ -251,9 +251,12 @@ html.onmap #bg{top:-80px;bottom:auto;height:calc(100vh + 160px);height:calc(100l
 html.onmap body::before{background:linear-gradient(#000 25%,#0000);height:calc(env(safe-area-inset-top,0px) + 16px);-webkit-backdrop-filter:none;backdrop-filter:none}
 /* The map sits directly on the background: full width, soft top and bottom, see-through boxes. */
 html.onmap #v5 #mapbox{margin-left:calc(-1 * max(16px,env(safe-area-inset-left,0px)));margin-right:calc(-1 * max(16px,env(safe-area-inset-right,0px)));border-radius:0;border-width:0}
-html.onmap #v5 #map{-webkit-mask-image:linear-gradient(#0000,#000 8%,#000 90%,#0000);mask-image:linear-gradient(#0000,#000 8%,#000 90%,#0000)}
+html.onmap #v5 #map{-webkit-mask-image:linear-gradient(#0000,#000 32px,#000 calc(100% - 40px),#0000);mask-image:linear-gradient(#0000,#000 32px,#000 calc(100% - 40px),#0000)}
 html.onmap #v5 #map .node>rect{fill:#16161899;stroke:#ffffff1f}
 html.onmap #v5 #map .node.sel>rect,html.onmap #v5 #map .node:focus-visible>rect{stroke:var(--c)}
+#v5 #map{touch-action:pan-y}
+#v5 #mshut{width:auto;padding-left:16px;padding-right:16px}
+#v5 #mshut[hidden]{display:none}
 html.onmap #v5 #mhint{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 html.onmap #v5 #mapbox{background:transparent;border-color:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 #v5 #mper{display:block;width:auto;margin:0 auto 8px;padding:11px 22px;border-radius:99px;background-color:#141414;border:1px solid #262626;color:#fff;font-weight:600;box-shadow:none;text-align:center}
@@ -331,7 +334,7 @@ html.onmap #v5 #mapbox{background:transparent;border-color:transparent;box-shado
 <radialGradient id="gl-hub" cx=".35" cy=".25" r=".9"><stop offset="0" stop-color="#fff"/><stop offset=".65" stop-color="#e4e5ea"/><stop offset="1" stop-color="#b4b7c0"/></radialGradient>
 <linearGradient id="gl-shine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
 </defs></svg>
-<div id="mapbox"><svg id="map" role="group" aria-label="Money map"></svg><div class="mapzoom"><button type="button" id="mzin" aria-label="Zoom in">＋</button><button type="button" id="mzout" aria-label="Zoom out">－</button><button type="button" id="mfit">Fit</button></div><div id="mhint">Tap ＋ to open · drag a side to slide it · pinch</div></div>
+<div id="mapbox"><svg id="map" role="group" aria-label="Money map"></svg><div class="mapzoom"><button type="button" id="mzin" aria-label="Zoom in">＋</button><button type="button" id="mzout" aria-label="Zoom out">－</button><button type="button" id="mfit">Fit</button><button type="button" id="mshut" hidden aria-label="Collapse all open items">Collapse</button></div><div id="mhint">Tap ＋ to open · swipe sideways to move · pinch to zoom</div></div>
 <div class="legend"><span class="in">Money in</span><span class="out">Money out</span><span class="due">Due</span><span class="moved">Moved</span></div>
 <div id="msplit" hidden></div>
 <small id="mhelp"></small>
@@ -1166,7 +1169,7 @@ function paintMap(refit,keep){
  $("mhelp").textContent=!data.left.length&&!data.right.length?"No transactions this "+mapBy+".":mapFocus?"Newest first. Each branch shows whether it was Cash or Bank.":"Left is money in, right is money out. Moved money isn’t counted as spending.";
  const after=at.get(keep);
  if(before&&after&&mapView)mapView.off[after.side].y-=after.y-before.y;
- if(refit||!mapView||!before&&!seen.size)fitMap();else moveMap();
+ if(refit||!mapView||!before&&!seen.size)fitMap();else{sizeMap(true);moveMap()}
  const mine=splits().filter(b=>mapIn(b.d)),m=$("msplit");m.hidden=!mine.length;
  m.replaceChildren(el("b","Splits"),splitBox(mine));
  drawInfo();
@@ -1178,7 +1181,7 @@ function stepMap(time){
  mapFrame=0;const w=$("world"),{w:width,h}=mapSize();if(!w||!mapView||!width)return;
  const calm=matchMedia("(prefers-reduced-motion:reduce)").matches||mapTree.all.length>150,dt=Math.min(2,(time-(mapLast||time-16))/16.7);mapLast=time;
  if(mapView.goal){mapView.k+=(mapView.goal-mapView.k)*(calm?1:.12*dt);if(Math.abs(mapView.goal-mapView.k)<.004)mapView.goal=0}
- w.setAttribute("transform","translate("+width/2+" "+h/2+") scale("+mapView.k+")");
+ w.setAttribute("transform","translate("+(width/2+mapView.pan.x)+" "+(h/2+mapView.pan.y)+") scale("+mapView.k+")");
  let busy=!!mapView.goal,i=0;
  for(const it of mapTree.all){
   const p=mapPos.get(it.n.id),o=mapView.off[it.side],tx=it.x+o.x,ty=it.y+o.y;i++;
@@ -1205,13 +1208,26 @@ function slideSide(side,dx,dy){
  o.x=side*Math.max(-room,Math.min(0,side*(o.x+dx)));
  o.y=Math.max(-tall,Math.min(tall,o.y+dy));moveMap();
 }
+// the map grows to hold everything, so the page scrolls instead of the map sliding up and down
+function sizeMap(hold){
+ $("mshut").hidden=!mapOpen.size;
+ const box=$("map");if(!mapView||!box.clientWidth)return;
+ const was=box.clientHeight,tall=Math.max(90,...mapTree.all.map(it=>Math.abs(it.y)+30)),k=mapView.goal||mapView.k;
+ box.style.height="";const h=Math.max(box.clientHeight,Math.ceil(2*tall*k)+170);box.style.height=h+"px";
+ if(hold&&h!=was)scrollBy(0,(h-was)/2); // keeps the centre where it was on screen
+}
 function fitMap(){
  const {w,h}=mapSize();if(!w||!$("world")){mapView=null;return}
  const x=Math.max(70,...mapTree.all.map(it=>Math.abs(it.x)+90)),y=Math.max(90,...mapTree.all.map(it=>Math.abs(it.y)+24));
  // if everything can't fit at a readable size, the sides can be slid into view
- mapView={k:Math.max(.5,Math.min(1.15,w/2/x,h/2/y)),off:{"-1":{x:0,y:0},1:{x:0,y:0}}};stepMap(performance.now());
+ mapView={k:Math.max(.5,Math.min(1.15,w/2/x)),pan:{x:0,y:0},off:{"-1":{x:0,y:0},1:{x:0,y:0}}};sizeMap();stepMap(performance.now());
 }
-function zoomMap(f){if(!mapView)return;mapView.goal=0;mapView.k=Math.max(.3,Math.min(2.5,mapView.k*f));moveMap()}
+// sideways drag moves the whole map, centre included, but never so far that it is lost
+function panMap(dx){
+ if(!mapView)return;const lx=(Math.max(0,...mapTree.all.map(it=>Math.abs(it.x)))+90)*mapView.k;
+ mapView.pan.x=Math.max(-lx,Math.min(lx,mapView.pan.x+dx));moveMap();
+}
+function zoomMap(f){if(!mapView)return;mapView.goal=0;const k=Math.max(.3,Math.min(2.5,mapView.k*f));mapView.pan.x*=k/mapView.k;mapView.k=k;sizeMap(true);moveMap()}
 function tapMap(id){
  const it=mapTree.at.get(id);if(!it)return;
  if(it.n.kids){mapOpen.has(id)?mapOpen.delete(id):mapOpen.add(id);mapSel=""}else mapSel=mapSel==id?"":id;
@@ -1223,7 +1239,7 @@ function tapMap(id){
 function reveal(id){
  const kids=mapTree.at.get(id)?.kids,{w}=mapSize();if(!kids?.length||!mapView)return;
  const x=Math.max(...kids.map(c=>Math.abs(c.x)))+68;
- mapView.goal=Math.max(.5,Math.min(mapView.k,w/2/x));
+ mapView.goal=Math.max(.5,Math.min(mapView.k,w/2/x));sizeMap(true);
  const side=mapTree.at.get(id).side,over=Math.min(24,x-w/2/mapView.goal);if(over>0)mapView.off[side].x=-side*over;moveMap();
 }
 function drawInfo(){
@@ -1236,16 +1252,17 @@ function drawInfo(){
  box.replaceChildren(...out);box.scrollIntoView({block:"nearest",behavior:"smooth"});
 }
 function setupMap(){
+ $("mshut").onclick=()=>{mapOpen.clear();paintMap(true);$("map").scrollIntoView({block:"center",behavior:"smooth"})};
  const box=$("map"),pts=new Map();let moved=0,hit=null;
  const spot=e=>{const r=box.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
  box.addEventListener("pointerdown",e=>{if(!pts.size){moved=0;hit=e.target.closest(".node")?.dataset.id}else moved=99;pts.set(e.pointerId,spot(e));box.setPointerCapture(e.pointerId)});
  box.addEventListener("pointermove",e=>{const was=pts.get(e.pointerId);if(!was||!mapView)return;const now=spot(e);
-  if(pts.size==1){moved+=Math.hypot(now.x-was.x,now.y-was.y);if(moved>=8)slideSide(now.x<box.clientWidth/2?-1:1,(now.x-was.x)/mapView.k,(now.y-was.y)/mapView.k)}
-  else{const o=[...pts].find(([id])=>id!=e.pointerId)[1],d0=Math.hypot(was.x-o.x,was.y-o.y),d1=Math.hypot(now.x-o.x,now.y-o.y);if(d0)zoomMap(d1/d0)}
+  if(pts.size==1){moved+=Math.hypot(now.x-was.x,now.y-was.y);if(moved>=8)panMap(now.x-was.x)}
+  else{const o=[...pts].find(([id])=>id!=e.pointerId)[1],d0=Math.hypot(was.x-o.x,was.y-o.y),d1=Math.hypot(now.x-o.x,now.y-o.y);if(d0)zoomMap(d1/d0);panMap((now.x-was.x)/2)}
   pts.set(e.pointerId,now)});
  box.addEventListener("pointerup",e=>{pts.delete(e.pointerId);if(!pts.size&&moved<8&&hit)tapMap(hit)});
  box.addEventListener("pointercancel",e=>pts.delete(e.pointerId));
- box.addEventListener("wheel",e=>{e.preventDefault();zoomMap(e.deltaY<0?1.1:.9)},{passive:false});
+ box.addEventListener("wheel",e=>{if(!e.ctrlKey)return;e.preventDefault();zoomMap(e.deltaY<0?1.1:.9)},{passive:false});
  box.addEventListener("keydown",e=>{const id=e.target.dataset?.id;if(id&&(e.key=="Enter"||e.key==" ")){e.preventDefault();tapMap(id)}});
  $("mzin").onclick=()=>zoomMap(1.25);$("mzout").onclick=()=>zoomMap(.8);$("mfit").onclick=fitMap;
  const month=step=>{if(mapBy=="day"||mapBy=="week"){mapDay=dayAdd(mapDay,step*(mapBy=="week"?7:1));if(mapDay>today)mapDay=today;mapMonth=mapDay.slice(0,7);mapSel="";return paintMap(true)}const d=new Date(+mapMonth.slice(0,4),+mapMonth.slice(5)-1+step*(mapBy=="year"?12:1),1);mapMonth=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");if(mapMonth>today.slice(0,7))mapMonth=today.slice(0,7);mapSel="";paintMap(true)};

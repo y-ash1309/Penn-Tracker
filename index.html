@@ -35,7 +35,7 @@ button{transition:transform .1s}button:active{transform:scale(.97)}
 #ins div{margin-top:6px}
 #all{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 #all .e{flex-direction:column;align-items:flex-start;gap:4px;border:0;border-radius:14px;padding:12px;background:#3b82c422}
-#all .e:first-child{grid-column:1/-1}#all .e span:first-child{color:var(--dim);font-size:13px}#all .e span:last-child{font-size:20px;font-weight:700}
+#all .e:first-child{grid-column:1/-1}#all .e span:first-child{color:var(--dim);font-size:13px}#all .e span:last-child{font-size:min(18px,4.3vw);font-weight:700;max-width:100%;text-align:left}
 .bar{animation:grow .7s ease-out}@keyframes grow{from{width:0}}
 #v1:not([hidden]),#v2:not([hidden]),#v3:not([hidden]),#v4:not([hidden]){animation:in .25s}@keyframes in{from{opacity:0;transform:translateY(8px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
@@ -57,11 +57,12 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 body{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
 input[type=date],input[type=month]{-webkit-appearance:none;appearance:none;display:block;min-height:46px;text-align:left}
 input::-webkit-date-and-time-value{text-align:left}
-input[type=checkbox]{width:22px;height:22px;flex:none;margin:0}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;width:22px;height:22px;min-height:0;padding:0;flex:none;margin:0;border:2px solid #8e8e93;border-radius:6px;background:transparent;box-shadow:none;cursor:pointer}
+input[type=checkbox]:checked{border-color:#3b82f6;background:#3b82f6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M3.5 9.5l3.5 3.5 7.5-8' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat}
 .e select{font-size:16px;max-width:100%;padding:8px}
 #srev .e>select{width:calc(50% - 4px);margin-right:4px}
 .r>*{min-width:0;overflow-wrap:anywhere}
-.r>span+span:last-child{flex:none;max-width:58%;text-align:right}
+.r>span+span:last-child{flex:none;max-width:58%;text-align:right;overflow-wrap:break-word}
 small,summary,.t{min-width:0;overflow-wrap:anywhere}
 #ups,#ups *{min-width:0;overflow-wrap:anywhere}
 /* glass look */
@@ -280,6 +281,7 @@ html.onmap #v5 #mapbox{background:transparent;border-color:transparent;box-shado
 .sf{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
 .sf div{background:#141414;border:1px solid #222;border-radius:14px;padding:10px 12px}
 .sf small{display:block;color:#9b9b9f;font-size:12px}.sf b{font-size:18px;color:#fff}
+.each>summary{padding:12px 0;font-weight:600;cursor:pointer}
 .sf .got b{color:#4cbe5c}.sf .owe b{color:#f2a94e}
 #msplit{background:#0a0a0acc;border:1px solid #222;border-radius:24px;padding:14px 14px 4px;margin:12px 0}
 </style>
@@ -359,7 +361,8 @@ const MORE={"EMI & Loans":"💳","Insurance":"🛡️","Education":"🎓","Perso
 // Built-in categories use ICON (same order as C); categories you add get a tag.
 const icon=c=>{const i=C.indexOf(c);return MORE[c]||(i>=0&&i<ICON.length?ICON[i]:"🏷️")};
 const bar=(c,v,max)=>{const d=el("div",null,"e"),t=el("div",null,"r"),b=el("div",null,"bar");t.append(el("span",icon(c)+" "+c),el("b",money(v)));b.style.width=Math.max(3,v/max*100)+"%";d.append(t,b);return d};
-const $=i=>document.getElementById(i),money=n=>{const v=Math.round(n*100)/100;return(v<0?"−₹":"₹")+Math.abs(v).toLocaleString("en-IN",{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2})};
+const WHOLE=new Intl.NumberFormat("en-IN",{maximumFractionDigits:2}),PAISE=new Intl.NumberFormat("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
+const $=i=>document.getElementById(i),money=n=>{const v=Math.round(n*100)/100;return(v<0?"−₹":"₹")+(v%1?PAISE:WHOLE).format(Math.abs(v))};
 const el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
 const now=new Date(),today=new Date(now-now.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 $("date").value=today;$("mon").value=today.slice(0,7);C.forEach(c=>$("cat").add(new Option(c)));
@@ -374,6 +377,37 @@ function fold(id,title,sub,value,body,cls){
  d.open=opened.has(id);d.ontoggle=()=>d.open?opened.add(id):opened.delete(id);return d}
 const pair=(a,b)=>{const d=el("div",null,"r");d.append(el("span",a),el("span",b));return d};
 const txns=a=>[...a].sort((x,y)=>y.d.localeCompare(x.d)).map(r=>pair(dm(r.d)+" · "+(r.n||r.c),money(r2(r.a-(r.less||0)))));
+// the bill attached to a split, shown with the friends’ share as well
+let filesFor,fileSplits;
+function supporting(r){
+ if(filesFor!==docs){filesFor=docs;fileSplits=new Map(splits().filter(b=>b.file).map(b=>[b.ref,b]))}
+ const ref=key(r),out=[],bill=store["x_"+ref],split=fileSplits.get(ref);
+ const files=[...(split?[split.id]:[]),...(bill?.files||[])];
+ files.forEach((f,i)=>{const x=el("button",i?"View bill "+(i+1):"📎 View bill");x.type="button";x.onclick=()=>viewFile(f);out.push(x)});
+ if(!files.length)out.push(el("small",bill?.reason?"No bill: "+bill.reason:"No bill attached yet."));
+ return out;
+}
+// Money a friend sends is set against their unpaid share by itself. Unlinking it (✕) is remembered.
+function autoLink(){
+ const ins=incoming(),used=usedMap(),list=splits().sort((a,b)=>a.d.localeCompare(b.d)),changed=new Map();
+ const same=(who,n)=>{const a=party(who).toLowerCase(),b=party(n).toLowerCase(),f=a.split(/\s+/)[0];return!!a&&(a==b||f.length>2&&f==b.split(/\s+/)[0])};
+ for(const r of [...ins.values()].sort((a,b)=>a.d.localeCompare(b.d))){
+  const ref=key(r);if(used.get(ref)||r.virtual||!["Money Received","Uncategorised","People"].includes(r.c))continue;
+  const owed=[];
+  for(const b of list){if(b.d>r.d||Date.parse(r.d)-Date.parse(b.d)>60*864e5)continue;
+   b.shares.forEach((y,i)=>{const due=y.how=="Pending"?dueOf(y,ins):0;if(due>0&&same(y.n,r.n)&&!(y.no||[]).includes(ref))owed.push({b,y,i,due})})}
+  // more than the friend owes is probably something else, so it is left alone
+  if(!owed.length||r.a>owed.reduce((t,o)=>t+o.due,0)+.009)continue;
+  let left=r.a;
+  for(const o of owed){if(left<=0)break;const amt=r2(Math.min(left,o.due));left=r2(left-amt);
+   o.y.links=[...(o.y.links||[]),{ref,amt}];
+   if(!changed.has(o.b.id))changed.set(o.b.id,store[o.b.id].shares.map(z=>({...z})));
+   const raw=changed.get(o.b.id).filter(z=>!ME.test(z.n.trim()))[o.i];raw.links=[...(raw.links||[]),{ref,amt}]}
+  used.set(ref,r.a)}
+ if(!changed.size)return;
+ const before={...store};for(const[id,shares]of changed)store[id]={...store[id],shares};
+ try{persist()}catch(_){store=before}
+}
 function draw(){
  const all=entries().concat(offsetRows()),used=usedMap(),byKey=new Map(all.map(r=>[key(r),r]));
  for(const r of all)if(r.dir=="in")r.back=used.get(key(r))||0;
@@ -480,6 +514,12 @@ function drawSummary(all){
     ...C.map(c=>[c,sum(sp.filter(r=>r.c==c))]).filter(x=>x[1]).sort((a,b)=>b[1]-a[1]).map(([c,v])=>pair(icon(c)+" "+c,money(r2(v))))],"drop")}));
  $("allcats").replaceChildren(...by.map(([c,v])=>{const a=spend.filter(r=>r.c==c);
   return fold("c"+c,icon(c)+" "+c,a.length+(a.length==1?" entry · ":" entries · ")+Math.round(v/total*100)+"%",money(r2(v)),txns(a),"drop")}));
+ const theirs=all.filter(r=>r.less>0&&isSpend(r)).sort((a,b)=>b.d.localeCompare(a.d));
+ if(theirs.length){
+  let node=[...$("allcats").children].find(n=>n.querySelector("summary")?.textContent.includes("People"));
+  if(!node){node=fold("cPeople",icon("People")+" People","No spending of yours",money(0),[],"drop");$("allcats").append(node)}
+  node.querySelector(".body").append(el("small","Friends’ shares, not counted in your spending"),...theirs.map(r=>{
+   const box=el("div",null,"e");box.append(el("small",dm(r.d)+" · "+(r.n||r.c)+" · friends’ share "+money(r2(r.less))+(r.due>0?" · due "+money(r.due):" · settled")),...supporting(r));return box}))}
  const p={},ins=incoming();for(const b of splits())for(const y of b.shares){const k=y.n.toLowerCase();p[k]??={n:y.n,g:0,f:0,list:[]};const g=gotOf(y,ins),gone=waivedOf(y,ins),left=dueOf(y,ins);if(left)p[k].owing=true;p[k].list.push(pair(dm(b.d)+" · "+b.who,money(y.amt)+(left?" · "+money(left)+" due":gone?" · "+money(gone)+" forgone":" · paid")));p[k].g+=g;p[k].f=r2(p[k].f+left)}
  drawForgone(ins);
  const outs=outgoing();
@@ -506,7 +546,10 @@ function drawBal(all){
  const move=[];
  for(const r of all){const v=r.dir=="in"?r.a:-r.a;move.push([r.d,r.mode,v]);if(r.mode=="Bank"&&r.c=="Cash Withdrawal"&&r.dir=="out")move.push([r.d,"Cash",r.a]);if(r.mode=="Cash"&&r.c=="Cash Deposit"&&r.dir=="out")move.push([r.d,"Bank",r.a])}
  for(const [d,,v] of cashBack())move.push([d,"Cash",v]);
- const calc=(mode,start)=>{let open=start,i=0,x=0;for(const [d,md,v] of move){if(md!=mode||d<o.from)continue;const k=d.slice(0,7);if(k<m)open+=v;else if(k==m){if(v>0)i+=v;else x-=v}}return[open,i,x,open+i-x]};
+ // repaid the same way it was paid: comes off both columns, so the closing balance is unchanged
+ const paidBy=new Map(all.map(r=>[key(r),r.mode])),back={Cash:0,Bank:0},when=new Map(all.map(r=>[key(r),r])),ins=incoming();
+ for(const b of splits())for(const y of b.shares){for(const l of linksOf(y,ins)){const t=when.get(l.ref);if(t&&t.d.slice(0,7)==m&&t.d>=o.from&&paidBy.get(b.ref)==t.mode)back[t.mode]+=l.amt}}
+ const calc=(mode,start)=>{let open=start,i=0,x=0;for(const [d,md,v] of move){if(md!=mode||d<o.from)continue;const k=d.slice(0,7);if(k<m)open+=v;else if(k==m){if(v>0)i+=v;else x-=v}}const net=Math.min(back[mode],i,x);return[open,r2(i-net),r2(x-net),open+i-x]};
  const c=calc("Cash",o.cash),b=calc("Bank",o.bank),cells=["","Cash","Bank"];
  const upto=md=>r2(move.filter(x=>x[1]==md&&x[0]>=o.from&&x[0]<=today).reduce((s,x)=>s+x[2],md=="Cash"?o.cash:o.bank));
  expected={Cash:upto("Cash"),Bank:upto("Bank")};drawRecon();
@@ -567,7 +610,9 @@ const HOW=["Pending","Cash","Online"],r2=n=>Math.round(n*100)/100;
 const ME=/^(me|my ?self|self|mine|my share|i)$/i;
 const key=r=>r.id+":"+(r.i??"");
 const entries=()=>docs.filter(d=>!d.data.k).flatMap(d=>d.data.rows?d.data.rows.map((r,i)=>({...r,id:d.id,i})):[{...d.data,id:d.id}]);
-const incoming=()=>new Map(entries().filter(r=>r.dir=="in").map(r=>[key(r),r]));
+// money received, built once per set of saved entries (every split asks for it)
+let inFor,inMap;
+const incoming=()=>{if(inFor!==docs){inFor=docs;inMap=new Map(entries().filter(r=>r.dir=="in").map(r=>[key(r),r]))}return inMap};
 // Your own share is never money owed to you, including "Me" lines saved earlier.
 const borrows=()=>docs.filter(d=>d.data.k==4).map(d=>({...d.data,id:d.id}));
 // Cancel-outs are stored on the "you owe" record; they vanish if the matching split is deleted.
@@ -594,7 +639,7 @@ const usedMap=()=>{const m=new Map(),ins=incoming();for(const b of splits())for(
 const income=a=>a.reduce((s,r)=>s+r.a-(r.back||0),0);
 // Cash marked received without a linked entry still counts towards cash in hand.
 const cashBack=()=>{const ins=incoming();return splits().flatMap(b=>b.shares.filter(x=>x.how=="Cash").map(x=>[x.on||b.d,x.n,r2(x.amt-linked(x,ins)-x.off)])).filter(x=>x[2]>0)};
-let pays=[];
+let pays=[],eachOpen=false;
 // What you paid, your share of it, what has come back and what is still due.
 function splitBox(list){
  const ins=incoming();let paid=0,theirs=0,got=0,due=0,gone=0;
@@ -624,7 +669,7 @@ function drawCash(all){
    head.style.marginTop="10px";
    head.append(el("span",y.n+" "+money(y.amt)),el("small",left>0?"Due "+money(left):gone?"Forgone":"Received",left>0?"red":""));d.append(head);if(left>0)d.classList.add("owing");
    if(gone)row("↳ forgone "+money(gone),"Undo forgone dues from "+y.n,()=>save(s=>delete s[i].waived));
-   for(const l of linksOf(y,ins)){const t=ins.get(l.ref);row("↳ "+day(t.d)+" · "+(t.n||t.c)+" · "+t.mode+" "+money(l.amt),"Unlink payment from "+y.n,()=>save(s=>s[i].links=s[i].links.filter(q=>q.ref!=l.ref)))}
+   for(const l of linksOf(y,ins)){const t=ins.get(l.ref);row("↳ "+day(t.d)+" · "+(t.n||t.c)+" · "+t.mode+" "+money(l.amt),"Unlink payment from "+y.n,()=>save(s=>{s[i].links=s[i].links.filter(q=>q.ref!=l.ref);s[i].no=[...(s[i].no||[]),l.ref]}))}
    if(y.off)d.append(el("small","↳ cancelled out against what you owed "+money(y.off)));
    if(y.how!="Pending"&&need>0)row("↳ marked received, "+y.how+" "+money(need)+" (not linked)","Mark "+y.n+" as not received",()=>save(s=>s[i].how="Pending"));
    if(need<=0)return;
@@ -644,7 +689,9 @@ function drawCash(all){
   billBox(d,b);
   x.setAttribute("aria-label","Delete split");x.onclick=()=>{if(x.textContent=="✕")x.textContent="Delete split?";else col.doc(b.id).delete().catch(()=>$("msg2").textContent="Couldn’t delete. Try again.")};
   d.append(x);return d}));
- if(a.length){const t=el("div",null,"e sfall");t.append(el("b","All splits"),splitBox(a));$("recs").prepend(t)}
+ // only the totals show; each split sits behind one tap (per-person figures are in Summary)
+ if(a.length){const t=el("div",null,"e sfall"),f=el("details",null,"each");t.append(el("b","All splits"),splitBox(a));
+  f.append(el("summary","Manage splits ("+a.length+")"),...$("recs").children);f.open=eachOpen;f.ontoggle=()=>eachOpen=f.open;$("recs").replaceChildren(t,f)}
  else $("recs").append(el("div","No splits yet.","e"));
 }
 const tab=n=>{for(const i of [1,2,3,4,5]){$("v"+i).hidden=i!=n;$("t"+i).setAttribute("aria-pressed",i==n)}if(n==5)paintMap(!mapView)};
@@ -732,7 +779,7 @@ let loaded=false;
 const status=t=>{$("st").hidden=!t;$("st").textContent=t};
 const why=x=>x?.code||x?.message||"unknown error";
 function show(s){
- try{docs=s.docs.map(d=>({id:d.id,data:d.data()}));sync();loaded=true;$("add").disabled=$("add2").disabled=$("imp").disabled=$("sv").disabled=$("add3").disabled=false;$("msg").textContent="";draw();status(docs.length?"":"No entries yet. Add one or upload a statement.")}
+ try{docs=s.docs.map(d=>({id:d.id,data:d.data()}));sync();loaded=true;$("add").disabled=$("add2").disabled=$("imp").disabled=$("sv").disabled=$("add3").disabled=false;$("msg").textContent="";draw();status(docs.length?"":"No entries yet. Add one or upload a statement.");queueMicrotask(()=>{try{autoLink()}catch(e){console.error(e)}})}
  catch(x){status("Display error: "+why(x))}
 }
 setTimeout(async()=>{if(loaded)return;status(col?"Still loading your data…":"Still connecting…");
@@ -1157,6 +1204,13 @@ function svg(tag,attrs,text){const e=document.createElementNS("http://www.w3.org
 function cut(t,n){return[...t].length>n?[...t].slice(0,n-1).join("")+"…":t}
 // keep: id of a node that should stay where it is on screen while its branch opens or closes
 function wrapTitle(t){const out=[];for(const w of t.toUpperCase().split(/\s+/)){const last=out[out.length-1];if(last!=null&&(last+" "+w).length<=11)out[out.length-1]=last+" "+w;else out.push(w)}return out.slice(0,3).map(l=>cut(l,12))}
+ // a long branch opens a few rows at a time, so the map stays about one screen tall
+const mapMore=new Map();
+function page(n){
+ const show=mapMore.get(n.id)||8;if(n.kids.length<=show+1)return n.kids;
+ const left=n.kids.length-show;
+ return [...n.kids.slice(0,show),{id:n.id+"/more",more:n.id,step:show+8,name:"Show "+Math.min(8,left)+" more",sub:left+" not shown",value:0}];
+}
 function paintMap(refit,keep){
  const box=$("map");if(!mapAll)return;
  const data=mapData(),before=mapTree&&mapTree.at.get(keep),seen=new Set(mapTree?mapTree.at.keys():[]),at=new Map(),W=124,H=40,GAP=38,HUB=66;
@@ -1164,7 +1218,7 @@ function paintMap(refit,keep){
  if(refit)mapPos.clear();
  for(const [list,side] of [[data.left,-1],[data.right,1]]){
   let row=0;const placed=[];
-  const place=(n,depth,from)=>{const flow=n.moved?"moved":n.red&&n.kids||n.due?"due":n.flow||from,kids=mapOpen.has(n.id)&&n.kids?n.kids.map(k=>place(k,depth+1,flow)):[];
+  const place=(n,depth,from)=>{const flow=n.moved?"moved":n.red&&n.kids||n.due?"due":n.flow||from,kids=mapOpen.has(n.id)&&n.kids?page(n).map(k=>place(k,depth+1,flow)):[];
    const item={n,depth,flow,kids,y:kids.length?(kids[0].y+kids[kids.length-1].y)/2:row++*(H+10)};placed.push(item);return item};
   const tops=list.map(n=>place(n,0,side<0?"in":"out"));if(!tops.length)continue;
   const mid=(tops[0].y+tops[tops.length-1].y)/2;
@@ -1258,10 +1312,13 @@ function panMap(dx){
 function zoomMap(f){if(!mapView)return;mapView.goal=0;const k=Math.max(.3,Math.min(2.5,mapView.k*f));mapView.pan.x*=k/mapView.k;mapView.k=k;sizeMap(true);moveMap()}
 function tapMap(id){
  const it=mapTree.at.get(id);if(!it)return;
- if(it.n.kids){mapOpen.has(id)?mapOpen.delete(id):mapOpen.add(id);mapSel=""}else mapSel=mapSel==id?"":id;
+ if(it.n.more){mapMore.set(it.n.more,it.n.step);paintMap(false,it.n.more);return}
+ if(it.n.kids){mapOpen.has(id)?mapOpen.delete(id):mapOpen.add(id);mapMore.delete(id);mapSel=""}else mapSel=mapSel==id?"":id;
  paintMap(false,id);
- if(it.n.kids&&mapOpen.has(id))reveal(id);
- $("map").querySelector('[data-id="'+CSS.escape(id)+'"]')?.focus({preventScroll:true});
+ const open=it.n.kids&&mapOpen.has(id);if(open)reveal(id);
+ const node=$("map").querySelector('[data-id="'+CSS.escape(id)+'"]');node?.focus({preventScroll:true});
+ // bring the opened branch to the middle of the screen once it has glided into place
+ if(open)setTimeout(()=>$("map").querySelector('[data-id="'+CSS.escape(id)+'"]')?.scrollIntoView({block:"center",behavior:"smooth"}),350);
 }
 // after opening a branch, ease the zoom out until it fits around the fixed hub
 function reveal(id){
@@ -1280,7 +1337,7 @@ function drawInfo(){
  box.replaceChildren(...out);box.scrollIntoView({block:"nearest",behavior:"smooth"});
 }
 function setupMap(){
- $("mshut").onclick=()=>{mapOpen.clear();paintMap(true);$("map").scrollIntoView({block:"center",behavior:"smooth"})};
+ $("mshut").onclick=()=>{mapOpen.clear();mapMore.clear();paintMap(true);$("map").scrollIntoView({block:"center",behavior:"smooth"})};
  const box=$("map"),pts=new Map();let moved=0,hit=null;
  const spot=e=>{const r=box.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top}};
  box.addEventListener("pointerdown",e=>{if(!pts.size){moved=0;hit=e.target.closest(".node")?.dataset.id}else moved=99;pts.set(e.pointerId,spot(e));box.setPointerCapture(e.pointerId)});
@@ -1456,7 +1513,7 @@ function review(found){
  const opts=(s,v)=>{s.replaceChildren(...[...C,...added].map(c=>new Option(c)),new Option("+ New category…","+"));s.value=v};
  for(const r of rows)if(!C.includes(r.c)&&!added.includes(r.c))added.push(r.c);
  const list=rows.map(r=>{const d=el("div",null,"e"),top=el("label",null,"r"),on=el("input"),s=el("select"),dir=el("select"),nw=el("input");
-  on.type="checkbox";on.checked=!r.skip;on.style.width="auto";on.onchange=()=>r.skip=!on.checked;
+  on.type="checkbox";on.checked=!r.skip;on.onchange=()=>r.skip=!on.checked;
   const t=el("span",r.d.slice(8)+"/"+r.d.slice(5,7)+" · "+r.n.slice(0,50));t.style.cssText="flex:1;min-width:0;overflow-wrap:anywhere";
   top.append(on,t,el("b",money(r.a)));
   dir.add(new Option("Money out","out"));dir.add(new Option("Money in","in"));dir.value=r.dir;dir.onchange=()=>r.dir=dir.value;
@@ -1593,9 +1650,10 @@ function x_k(r){return r.k||!r.d}
 function compare(missing,extra,maybe){
  document.querySelector("#recon")?.remove();
  if(!missing.length&&!extra.length&&!maybe.length)return;
- const box=el("dialog");box.id="recon";box.append(el("b","Statement check"));
+ const box=el("dialog"),head=el("div",null,"rhead"),body=el("div",null,"rbody"),shut=el("button","✕");box.id="recon";
+ shut.type="button";shut.setAttribute("aria-label","Close statement check");shut.onclick=()=>box.remove();head.append(el("b","Statement check"),shut);box.append(head,body);
  const line=r=>dm(r.d)+" · "+String(r.n||r.c).slice(0,40)+" · "+(r.dir=="in"?"+":"")+money(r.a);
- const part=(title,note,items)=>{if(items.length)box.append(el("h3",title+" ("+items.length+")"),el("small",note),...items.slice(0,50),...(items.length>50?[el("small","…and "+(items.length-50)+" more.")]:[]))};
+ const part=(title,note,items)=>{if(items.length)body.append(el("h3",title+" ("+items.length+")"),el("small",note),...items.slice(0,50),...(items.length>50?[el("small","…and "+(items.length-50)+" more.")]:[]))};
  part("In your app, not in the statement","Check these for a wrong amount, date or mode, or a double entry.",extra.map(x=>el("p",line(x.row))));
  part("In the statement, not in your app","Ticked in the list below. Tap Add selected entries to save them.",missing.map(r=>el("p",line(r))));
  part("Possible repeats","Left unticked so they aren’t added twice.",maybe.map(({r,x,cash})=>{const p=el("p",line(r)+" — you entered it on "+dm(x.row.d)+(cash?" as Cash":""));
@@ -1603,7 +1661,7 @@ function compare(missing,extra,maybe){
    if(v.rows){const rs=v.rows.map(y=>y===x.row?{...y,mode:"Bank"}:y);store[x.id]={...v,rows:rs}}else store[x.id]={...v,mode:"Bank"};
    try{persist();show(snapshot());fix.textContent="Changed to Bank";fix.disabled=true}catch(_){store=before;fix.textContent="Couldn’t save"}};p.append(el("br"),fix)}
   return p}));
- const ok=el("button","Close");ok.type="button";ok.onclick=()=>box.remove();box.append(ok);
+ const ok=el("button","Back to statement");ok.type="button";ok.onclick=()=>box.remove();box.append(ok);
  box.onclick=e=>{if(e.target!==box)return;const q=box.getBoundingClientRect();if(e.clientX<q.left||e.clientX>q.right||e.clientY<q.top||e.clientY>q.bottom)box.remove()};
  box.onclose=()=>box.remove();document.body.append(box);box.showModal();
 }
@@ -1753,5 +1811,17 @@ document.addEventListener("click",e=>{const t=e.target;if(!t.isConnected)return;
    const by=t.getBoundingClientRect().top-y;if(t.getClientRects().length&&by)scrollBy(0,by)}}
 },true);
 </script>
-<style>@media(hover:none){body>*{cursor:pointer}}</style>
+<style>@media(hover:none){body>*{cursor:pointer}}#billask,#recon{max-height:calc(100vh - 120px);max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 56px)}
+#recon[open]{display:flex;flex-direction:column;overflow:hidden;padding:14px}
+#recon>*{margin:0;flex:none}
+#recon .rhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:8px;border-bottom:1px solid #8884}
+#recon .rhead button{width:44px;height:44px;min-height:44px;padding:0;flex:none;border-radius:50%;background:#8883;color:inherit;font-size:18px;box-shadow:none}
+#recon .rbody{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin-bottom:10px;overflow-wrap:anywhere}
+#recon .rbody>*{display:block;margin:10px 0 0}
+html:has(#recon[open]),html:has(#recon[open]) body{overflow:hidden}
+#ins,#ins *{min-width:0;overflow-wrap:anywhere}
+#mid{max-width:100%;font-size:min(20px,4.4vw);overflow-wrap:anywhere}
+@media(max-width:360px){#bal2{font-size:11px;column-gap:4px}}
+@media(min-width:361px) and (max-width:440px){#bal2{font-size:min(14px,3.4vw);column-gap:6px}}
+</style>
 </body></html>

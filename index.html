@@ -583,7 +583,7 @@ function notice(text,undo){
  const r=el("div",null,"r");r.append(a,b);d.append(el("div",text),r);document.body.append(d);setTimeout(()=>d.remove(),12000);
 }
 function remove(x,r){
- if(x.textContent=="✕"){x.textContent=splits().some(b=>b.ref==key(r))?"Delete? Split stays":"Delete?";setTimeout(()=>x.textContent="✕",4000)}
+ if(x.textContent=="✕"){const bill=billRecs().some(b=>b.ref==key(r)&&b.files.length);x.textContent=splits().some(b=>b.ref==key(r))?"Delete? Split stays":bill?"Delete with bill?":"Delete?";setTimeout(()=>x.textContent="✕",4000)}
  else col.doc(r.id).delete().catch(fail)}
 function drawAllCash(all){
  const a=[];
@@ -1771,6 +1771,43 @@ col.doc=id=>{const d=baseDoc(id),set=d.set;d.set=async data=>{const fresh=!store
  if(id[0]=="e"){newest=id+":";setTimeout(()=>askBills([id+":"]))}
  else if(data.k==1&&!data.file)setTimeout(()=>askBills([data.ref]))};return d};
 
+// A deleted entry takes its attached bills with it.
+function purge(){
+ const alive=ref=>!!store[String(ref).split(":")[0]],gone=[];let changed=false;
+ for(const [id,v] of Object.entries(store)){
+  if(v.k==10&&!alive(v.ref)){gone.push(...(v.files||[]));delete store[id];changed=true}
+  else if(v.k==1&&v.file&&v.ref&&!alive(v.ref)){gone.push(id);store[id]={...v,file:false};changed=true}}
+ if(!changed)return;
+ const kept=new Set(billRecs().flatMap(b=>b.files));
+ for(const f of new Set(gone))if(!kept.has(f))dropFile(f).catch(()=>{});
+ queueMicrotask(()=>{try{persist()}catch(_){}});
+}
+// Swap a wrong bill, or the reason, from the archive.
+function changeBill(id){
+ const rec=store[id];if(!rec||dlg.open)return;
+ const file=el("input"),why=el("input"),msg=el("small"),ok=el("button","Save change"),no=el("button","Cancel");
+ file.type="file";file.accept="image/*,application/pdf";file.setAttribute("aria-label","New bill photo or PDF");
+ why.placeholder="Or write a reason for no bill";why.setAttribute("aria-label","Reason for no bill");why.maxLength=200;why.value=rec.reason||"";
+ ok.type=no.type="button";msg.setAttribute("role","alert");no.onclick=()=>dlg.close();
+ ok.onclick=async()=>{const f=file.files[0],reason=why.value.trim();
+  if(!f&&(reason.length<2||reason==rec.reason)){msg.textContent="Choose a new bill, or write a different reason.";return}
+  ok.disabled=true;
+  try{const cur=store[id];if(!cur)return dlg.close();
+   const splitId=id.slice(2),split=store[splitId]?.k==1?store[splitId]:null,[old,...earlier]=cur.files;let files=earlier;
+   // a split's bill keeps the split's own id, so the split still opens it
+   if(f){const fid=split?splitId:"f"+Date.now();await putFile(fid,await shrink(f));files=[fid,...earlier.filter(x=>x!=fid)]}
+   store[id]={...cur,files:f?files:[],reason:f?"":reason};
+   if(split)store[splitId]={...split,file:!!f};
+   persist();
+   const kept=new Set(billRecs().flatMap(b=>b.files));
+   for(const x of cur.files)if(!kept.has(x))dropFile(x).catch(()=>{});
+   dlg.close()}
+  catch(_){msg.textContent="Couldn’t save. Storage may be full.";ok.disabled=false}};
+ queue=[];dlg.replaceChildren(el("b","Change the bill"),el("div",dm(rec.d)+" · "+(rec.n||"")+" · "+money(rec.a)),file,why,msg,ok,no);
+ if(rec.files.length)msg.textContent="Saving replaces the current bill. A reason removes the attached files.";
+ dlg.showModal();
+}
+
 const box=el("details",null,"c fold"),title=el("summary","Bills archive"),find=el("input"),only=el("select"),list=el("div");
 find.type="search";find.placeholder="Search by name, date or amount";find.setAttribute("aria-label","Search bills");
 only.setAttribute("aria-label","Show bills");
@@ -1787,12 +1824,13 @@ function drawBills(){
   const act=el("div",null,"r billrow");
   if(b.pending){const x=el("button","Add bill or reason");x.type="button";x.onclick=()=>{queue=[b.ref];newest="";nextBill()};act.append(x)}
   else b.files.forEach((f,i)=>{const x=el("button",i?"Earlier bill "+i:"View bill");x.type="button";x.onclick=()=>viewFile(f);act.append(x)});
+  if(!b.pending){const c=el("button","Change bill");c.type="button";c.onclick=()=>changeBill(b.id);act.append(c)}
   e.append(act);return e}));
  if(!rows.length)list.append(el("div","No bills to show.","e"));
  else if(rows.length>100)list.append(el("small","Showing the latest 100. Search to find older ones."));
 }
 find.oninput=only.onchange=box.ontoggle=drawBills;
-col.onSnapshot(()=>{adopt();drawBills()});
+col.onSnapshot(()=>{purge();adopt();drawBills()});
 </script>
 <style>#billask,#recon{box-sizing:border-box;width:min(92vw,380px);border:1px solid #8886;border-radius:18px;padding:18px;background:#fff;color:#000}
 #billask>*,#recon>*{display:block;width:100%;box-sizing:border-box;margin:0 0 10px}#billask{max-height:85dvh;overflow:auto}#billask::backdrop{background:#000a}
